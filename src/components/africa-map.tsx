@@ -116,8 +116,8 @@ export function AfricaImpactMap() {
         <Legend color="var(--gold)" label="Active Projects" />
         <Legend color="var(--orange-pa)" label="Regional Ambassadors" />
         <Legend color="var(--green-pa)" label="Observation Missions" />
-        <div className="ml-auto text-muted-foreground">
-          <span className="text-foreground font-semibold">{active}</span> of 54 African nations engaged
+        <div className="ml-auto text-white/80">
+          <span className="text-white font-semibold">{active}</span> of 54 African nations engaged
         </div>
       </div>
     </div>
@@ -128,7 +128,7 @@ function Legend({ color, label }: { color: string; label: string }) {
   return (
     <div className="flex items-center gap-2">
       <span className="h-3 w-3 rounded-full" style={{ background: color, boxShadow: `0 0 12px ${color}` }} />
-      <span className="text-muted-foreground">{label}</span>
+      <span className="text-white/80">{label}</span>
     </div>
   );
 }

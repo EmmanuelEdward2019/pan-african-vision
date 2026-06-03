@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import democracy from "@/assets/democracy.jpg";
-import { AfricaImpactMap } from "@/components/africa-map";
+import africaMap from "@/assets/Pan African.png";
 import { FileText, ShieldCheck, Vote } from "lucide-react";
 
 export const Route = createFileRoute("/observation")({
@@ -54,8 +54,8 @@ function ObservationPage() {
             <h2 className="mt-4 text-4xl font-display">Where our observers stand watch.</h2>
             <p className="mt-6 text-white/75">PAWP's observation footprint is expanding across the continent — green markers denote active or completed observation missions.</p>
           </div>
-          <div className="lg:col-span-8">
-            <AfricaImpactMap />
+          <div className="lg:col-span-8 flex flex-col gap-12">
+            <img src={africaMap} alt="Africa Flags Map" className="w-full h-auto rounded-2xl shadow-2xl border border-white/10" />
           </div>
         </div>
       </section>

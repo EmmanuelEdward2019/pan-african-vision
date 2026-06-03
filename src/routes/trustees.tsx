@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import founder from "@/assets/founder.jpg.asset.json";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import founder from "@/assets/profile founder.jpeg";
 
 export const Route = createFileRoute("/trustees")({
   head: () => ({
@@ -48,7 +48,7 @@ function TrusteesPage() {
               <article key={p.name} className="group rounded-3xl overflow-hidden border border-border bg-card hover:-translate-y-1 transition-all">
                 <div className="aspect-[4/5] relative overflow-hidden bg-gradient-royal">
                   {i === 2 ? (
-                    <img src={founder.url} alt={p.name} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+                    <img src={founder} alt={p.name} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
                   ) : (
                     <div className="absolute inset-0 flex items-center justify-center text-white/30 font-display text-7xl">
                       {p.name.split(" ").map(n => n[0]).slice(0, 2).join("")}
@@ -58,6 +58,11 @@ function TrusteesPage() {
                     <div className="text-xs uppercase tracking-widest text-gold">{p.role}</div>
                     <div className="mt-1 font-display text-2xl leading-tight">{p.name}</div>
                     <div className="text-sm text-white/70 mt-1">{p.country}</div>
+                    {i === 2 && (
+                      <Link to="/eno-ben-udensi" className="inline-block mt-3 px-4 py-1.5 border border-gold text-gold text-xs font-semibold rounded-full hover:bg-gold hover:text-black transition-colors">
+                        View Profile
+                      </Link>
+                    )}
                   </div>
                 </div>
               </article>

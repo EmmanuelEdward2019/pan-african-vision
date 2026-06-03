@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import logo from "@/assets/logo.jpg.asset.json";
+import logo from "@/assets/logo2.png";
 import { Facebook, Twitter, Instagram, Linkedin, Mail } from "lucide-react";
 
 export function SiteFooter() {
@@ -9,7 +9,7 @@ export function SiteFooter() {
         <div className="md:col-span-2">
           <div className="flex items-center gap-3">
             <div className="bg-white rounded-lg p-2">
-              <img src={logo.url} alt="PAWP" className="h-10 w-auto" />
+              <img src={logo} alt="PAWP" className="h-10 w-auto" />
             </div>
             <div>
               <div className="font-display text-xl">Pan African Women Projects</div>
@@ -35,6 +35,7 @@ export function SiteFooter() {
             <li><Link to="/projects" className="link-underline">Current Projects</Link></li>
             <li><Link to="/events" className="link-underline">Events</Link></li>
             <li><Link to="/observation" className="link-underline">Observation Mission</Link></li>
+            <li><Link to="/gallery" className="link-underline">Gallery</Link></li>
             <li><Link to="/trustees" className="link-underline">Board of Trustees</Link></li>
             <li><Link to="/blog" className="link-underline">Blog</Link></li>
           </ul>

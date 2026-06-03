@@ -1,7 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { OrgansSection } from "@/components/organs-section";
-import founder from "@/assets/founder.jpg.asset.json";
-import hero from "@/assets/hero-women.jpg";
+import founder from "@/assets/profile founder.jpeg";
+import hero from "@/assets/slider3.jpeg";
+import profilePdf from "@/assets/PAN AFRICAN WOMON PROJECT PROFILE B-1.pdf";
+import { Download } from "lucide-react";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -38,6 +40,10 @@ function AboutPage() {
           <div className="lg:col-span-4">
             <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Profile</div>
             <h2 className="mt-4 text-4xl font-display text-balance">A non-profit, continental institution.</h2>
+            <a href={profilePdf} download="PAWP_Profile.pdf" className="inline-flex items-center gap-2 mt-8 px-6 py-3 bg-gold text-gold-foreground font-semibold rounded-full hover:bg-orange-pa transition-colors shadow-sm">
+              <Download className="h-4 w-4" />
+              Download Profile
+            </a>
           </div>
           <div className="lg:col-span-8 space-y-6 text-lg leading-relaxed text-foreground/85">
             <p>
@@ -79,10 +85,13 @@ function AboutPage() {
         <div className="container-pa grid gap-16 lg:grid-cols-12 items-center">
           <div className="lg:col-span-5">
             <div className="relative overflow-hidden rounded-3xl aspect-[4/5]">
-              <img src={founder.url} alt="PAWP leadership" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+              <img src={founder} alt="Dr. (Mrs.) Eno Ben Udensi" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
               <div className="absolute inset-x-0 bottom-0 p-6 bg-gradient-to-t from-black/80 to-transparent">
                 <div className="text-xs uppercase tracking-widest text-gold">Leadership</div>
-                <div className="text-white font-display text-xl mt-1">Pan African Women Projects</div>
+                <div className="text-white font-display text-xl mt-1">Dr. (Mrs.) Eno Ben Udensi</div>
+                <Link to="/eno-ben-udensi" className="inline-block mt-3 px-4 py-1.5 border border-gold text-gold text-xs font-semibold rounded-full hover:bg-gold hover:text-black transition-colors">
+                  View Profile
+                </Link>
               </div>
             </div>
           </div>

@@ -1,22 +1,27 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowRight, Heart, GraduationCap, Stethoscope, Vote, Building2, Globe } from "lucide-react";
-import hero from "@/assets/hero-women.jpg";
-import education from "@/assets/education.jpg";
-import health from "@/assets/health.jpg";
-import empowerment from "@/assets/empowerment.jpg";
-import liberia from "@/assets/liberia.jpg";
+import slider1 from "@/assets/slider1.jpeg";
+import slider2 from "@/assets/slider2.jpeg";
+import slider3 from "@/assets/slider3.jpeg";
+import slider4 from "@/assets/slider 4.jpeg";
+import slider5 from "@/assets/slider 5.jpeg";
+import slider6 from "@/assets/slider 6.jpeg";
+import slider7 from "@/assets/slider 7.jpeg";
+import slider8 from "@/assets/slider 8.jpeg";
+import education1 from "@/assets/education 1.jpg";
+import healthcare from "@/assets/healthcare.jpg";
+import continentalReach from "@/assets/Continental Reach.jpg";
+import maternityCenter2 from "@/assets/maternity Center2.jpeg";
+import africaMap from "@/assets/Pan African.png";
 import { OrgansSection } from "@/components/organs-section";
-import { AfricaImpactMap } from "@/components/africa-map";
+import { EventCarousel } from "@/components/event-carousel";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Pan African Women Projects — One People, One Vision, One Goal" },
-      { name: "description", content: "A continental movement empowering African women through education, health, advocacy, investment and sustainable development across all 54 African nations." },
-      { property: "og:title", content: "Pan African Women Projects" },
-      { property: "og:description", content: "Empowering African Women. Transforming Communities." },
-      { property: "og:image", content: hero },
+      { title: "Pan African Women Projects — Empowering Africa" },
+      { name: "description", content: "A continental humanitarian and developmental movement of African women empowering communities across all 54 nations." },
     ],
   }),
   component: HomePage,
@@ -24,22 +29,52 @@ export const Route = createFileRoute("/")({
 
 const SLIDES = [
   {
-    image: hero,
+    image: slider1,
     eyebrow: "Pan African Women Projects",
     title: "Empowering African Women.\nTransforming Communities.",
     text: "A continental movement of women rewriting Africa's future through education, health, advocacy and sustainable development.",
   },
   {
-    image: empowerment,
+    image: slider2,
     eyebrow: "Investment & Enterprise",
     title: "Capital in the hands of\nAfrican women.",
     text: "Cooperatives, microfinance and the Pan African Women Development Bank — financial inclusion at continental scale.",
   },
   {
-    image: education,
+    image: slider3,
     eyebrow: "Education Foundation",
     title: "Every African child\ndeserves a classroom.",
     text: "Building schools, funding scholarships and championing free, compulsory primary education in every nation.",
+  },
+  {
+    image: slider4,
+    eyebrow: "Health & Wellbeing",
+    title: "Accessible healthcare\nfor all communities.",
+    text: "Establishing maternity centers, clinics, and health outreach programs for the most vulnerable populations.",
+  },
+  {
+    image: slider5,
+    eyebrow: "Observation Missions",
+    title: "Safeguarding Democracy\nin Africa.",
+    text: "Deploying observer missions to ensure free, fair, and transparent democratic processes across the continent.",
+  },
+  {
+    image: slider6,
+    eyebrow: "Youth Empowerment",
+    title: "Equipping the next\ngeneration of leaders.",
+    text: "Mentorship, vocational training, and capacity building for Africa's future innovators.",
+  },
+  {
+    image: slider7,
+    eyebrow: "Agriculture",
+    title: "Sustainable farming,\nfood security.",
+    text: "Supporting rural women farmers with modern tools, seeds, and direct market access.",
+  },
+  {
+    image: slider8,
+    eyebrow: "Continental Unity",
+    title: "One People. One Vision.\nOne Goal.",
+    text: "Uniting all 54 African nations and the Diaspora in a shared mission of peace and prosperity.",
   },
 ];
 
@@ -156,16 +191,15 @@ function HomePage() {
         </div>
       </section>
 
-      {/* AFRICA MAP */}
-      <section className="bg-primary text-white py-24 md:py-32 overflow-hidden relative">
-        <div className="container-pa grid gap-12 lg:grid-cols-12 items-center">
-          <div className="lg:col-span-4">
-            <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Africa Impact Map</div>
-            <h2 className="mt-4 text-4xl md:text-5xl font-display leading-tight text-balance">
-              From Cape to Cairo. <br />
-              <span className="italic text-gold">One continent.</span>
+      {/* AFRICA IMPACT MAP */}
+      <section className="bg-primary text-white py-24 overflow-hidden relative">
+        <div className="container-pa grid lg:grid-cols-2 gap-16 items-center">
+          <div className="max-w-xl">
+            <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Our Continental Reach</div>
+            <h2 className="mt-4 text-4xl md:text-6xl font-display leading-[1.1] text-balance">
+              From Abuja <br /><span className="italic text-gold">to Cairo.</span>
             </h2>
-            <p className="mt-6 text-white/75 leading-relaxed">
+            <p className="mt-6 text-lg text-white/80 leading-relaxed">
               Our projects, ambassadors and observation missions light up across all 54 African nations as the movement grows. Hover any country to explore.
             </p>
             <div className="mt-8 grid grid-cols-3 gap-4 text-center">
@@ -181,8 +215,8 @@ function HomePage() {
               ))}
             </div>
           </div>
-          <div className="lg:col-span-8">
-            <AfricaImpactMap />
+          <div className="flex flex-col gap-12">
+            <img src={africaMap} alt="Africa Flags Map" className="w-full h-auto rounded-2xl shadow-2xl border border-white/10" />
           </div>
         </div>
       </section>
@@ -193,11 +227,7 @@ function HomePage() {
       <section className="bg-secondary py-24 md:py-32">
         <div className="container-pa grid gap-12 lg:grid-cols-2 items-center">
           <div className="relative overflow-hidden rounded-3xl group">
-            <img src={liberia} alt="Liberia maternity center construction" className="w-full h-[520px] object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" width={1600} height={1024} />
-            <div className="absolute top-6 left-6 inline-flex items-center gap-2 rounded-full bg-gold px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-gold-foreground">
-              <span className="h-2 w-2 rounded-full bg-red-pa animate-pulse" />
-              Flagship · In Progress
-            </div>
+            <img src={maternityCenter2} alt="Liberia maternity center construction" className="w-full h-[520px] object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" width={1600} height={1024} />
           </div>
           <div>
             <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Current Project</div>
@@ -242,12 +272,12 @@ function HomePage() {
           </div>
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {[
-              { i: GraduationCap, title: "Education", text: "Schools, scholarships and adult literacy for rural women.", img: education },
-              { i: Stethoscope, title: "Health", text: "Maternity centers, outreach and preventive campaigns.", img: health },
-              { i: Heart, title: "Empowerment", text: "Cooperatives, enterprise funding and skills acquisition.", img: empowerment },
-              { i: Vote, title: "Advocacy", text: "Anti-FGM, anti-trafficking and women's representation.", img: hero },
-              { i: Building2, title: "Model Homes", text: "Orphanages, elder care and rehabilitation centers.", img: liberia },
-              { i: Globe, title: "Continental Reach", text: "Six regional offices spanning every corner of Africa.", img: empowerment },
+              { i: GraduationCap, title: "Education", text: "Schools, scholarships and adult literacy for rural women.", img: education1 },
+              { i: Stethoscope, title: "Health", text: "Maternity centers, outreach and preventive campaigns.", img: healthcare },
+              { i: Heart, title: "Empowerment", text: "Cooperatives, enterprise funding and skills acquisition.", img: slider4 },
+              { i: Vote, title: "Advocacy", text: "Anti-FGM, anti-trafficking and women's representation.", img: slider5 },
+              { i: Building2, title: "Model Homes", text: "Orphanages, elder care and rehabilitation centers.", img: maternityCenter2 },
+              { i: Globe, title: "Continental Reach", text: "Six regional offices spanning every corner of Africa.", img: continentalReach },
             ].map(({ i: Icon, title, text, img }) => (
               <article key={title} className="group relative overflow-hidden rounded-2xl bg-card border border-border">
                 <div className="relative h-56 overflow-hidden">
@@ -262,6 +292,8 @@ function HomePage() {
           </div>
         </div>
       </section>
+
+      <EventCarousel />
 
       {/* CTA */}
       <section className="relative overflow-hidden bg-gradient-royal text-white py-24 md:py-32">
