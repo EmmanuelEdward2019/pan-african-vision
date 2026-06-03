@@ -223,39 +223,51 @@ function HomePage() {
 
       <OrgansSection />
 
-      {/* FLAGSHIP PROJECT */}
+      {/* OBSERVATION MISSION */}
       <section className="bg-secondary py-24 md:py-32">
         <div className="container-pa grid gap-12 lg:grid-cols-2 items-center">
           <div className="relative overflow-hidden rounded-3xl group">
-            <img src={maternityCenter2} alt="Liberia maternity center construction" className="w-full h-[520px] object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" width={1600} height={1024} />
+            <img src={slider1} alt="Election Observation Mission" className="w-full h-[520px] object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" width={1600} height={1024} />
+            <div className="absolute inset-0 bg-gradient-to-t from-primary/60 to-transparent mix-blend-multiply" />
+            <div className="absolute bottom-6 left-6 right-6 p-6 bg-white/10 backdrop-blur-md rounded-2xl border border-white/20">
+              <div className="flex items-center gap-4 text-white">
+                <div className="bg-gold p-3 rounded-full">
+                  <Vote className="h-6 w-6 text-primary" />
+                </div>
+                <div>
+                  <div className="font-semibold text-lg">Active Missions</div>
+                  <div className="text-sm text-white/80">Deploying across major African elections</div>
+                </div>
+              </div>
+            </div>
           </div>
-          <div>
-            <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Current Project</div>
+          <div className="lg:pl-8">
+            <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Observation Mission</div>
             <h2 className="mt-4 text-4xl md:text-5xl font-display leading-tight text-balance">
-              Construction of a Maternity Centre in <span className="italic text-primary">Liberia</span>.
+              Safeguarding democracy <span className="italic text-primary">across Africa.</span>
             </h2>
             <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
-              Flagged off in 2024 and ongoing — a community-led maternity facility designed to reduce maternal and infant mortality in West Africa, run in partnership with local women's networks.
+              Independent election observation, advocacy and reporting — driven by women, for credible, peaceful and inclusive African elections.
             </p>
-            <div className="mt-8 space-y-4">
+            <div className="mt-8 space-y-5">
               {[
-                { l: "Project Progress", v: 65 },
-                { l: "Funding Raised", v: 48 },
-                { l: "Community Engagement", v: 92 },
-              ].map((m) => (
-                <div key={m.l}>
-                  <div className="flex justify-between text-sm">
-                    <span className="font-medium">{m.l}</span>
-                    <span className="text-muted-foreground">{m.v}%</span>
+                { title: "Independent Reporting", text: "Providing unbiased and accurate accounts of electoral processes." },
+                { title: "Women-Driven Advocacy", text: "Ensuring the voices and rights of women are upheld during elections." },
+                { title: "Peaceful Transitions", text: "Promoting credible and inclusive environments for democratic growth." },
+              ].map((feature, i) => (
+                <div key={i} className="flex gap-4">
+                  <div className="mt-1 bg-primary/10 p-2 rounded-full h-fit">
+                    <ArrowRight className="h-4 w-4 text-primary" />
                   </div>
-                  <div className="mt-2 h-1.5 rounded-full bg-border overflow-hidden">
-                    <div className="h-full bg-gradient-gold" style={{ width: `${m.v}%` }} />
+                  <div>
+                    <h4 className="font-semibold text-foreground">{feature.title}</h4>
+                    <p className="text-sm text-muted-foreground mt-1">{feature.text}</p>
                   </div>
                 </div>
               ))}
             </div>
-            <Link to="/projects" className="mt-10 inline-flex items-center gap-2 text-sm font-semibold text-primary link-underline">
-              View project updates <ArrowRight className="h-4 w-4" />
+            <Link to="/observation" className="mt-10 inline-flex items-center gap-2 text-sm font-semibold text-primary link-underline">
+              Learn about our missions <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </div>
