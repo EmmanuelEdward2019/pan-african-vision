@@ -1,0 +1,85 @@
+import { createFileRoute } from "@tanstack/react-router";
+import founder from "@/assets/founder.jpg.asset.json";
+
+export const Route = createFileRoute("/trustees")({
+  head: () => ({
+    meta: [
+      { title: "Board of Trustees — PAWP" },
+      { name: "description", content: "Meet the women leading Pan African Women Projects — the Board of Trustees, Advisory Council and continental executive." },
+    ],
+  }),
+  component: TrusteesPage,
+});
+
+const BOARD = [
+  { name: "Mrs Sibongile Dumo", role: "Chairperson", country: "South Africa" },
+  { name: "Ms Nadine Bombile", role: "Vice Chairwoman", country: "DR Congo" },
+  { name: "Dr. (Mrs.) Eno Ben Udensi", role: "Head of Mission", country: "Nigeria" },
+  { name: "Mrs Natasha Shora", role: "Secretary General", country: "Kenya" },
+  { name: "Dr Amal Al Hassan", role: "Trustee", country: "Sudan" },
+];
+
+const COUNCIL = [
+  { name: "Dr. Joyce Banda", country: "Malawi" },
+  { name: "Amb. Gertrude Mongella", country: "Tanzania" },
+  { name: "Prof. Lamiaa Mohsen", country: "Egypt" },
+];
+
+function TrusteesPage() {
+  return (
+    <>
+      <section className="pt-40 pb-16 bg-secondary">
+        <div className="container-pa">
+          <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Leadership</div>
+          <h1 className="mt-4 text-5xl md:text-7xl font-display leading-[1] max-w-4xl text-balance">
+            Women leading <span className="italic text-primary">a continent.</span>
+          </h1>
+          <p className="mt-6 max-w-2xl text-lg text-muted-foreground">
+            Our Board of Trustees and Advisory Council bring decades of governance, advocacy and humanitarian leadership to PAWP's continental mission.
+          </p>
+        </div>
+      </section>
+
+      <section className="py-20">
+        <div className="container-pa">
+          <h2 className="text-2xl font-display mb-8">Board of Trustees</h2>
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {BOARD.map((p, i) => (
+              <article key={p.name} className="group rounded-3xl overflow-hidden border border-border bg-card hover:-translate-y-1 transition-all">
+                <div className="aspect-[4/5] relative overflow-hidden bg-gradient-royal">
+                  {i === 2 ? (
+                    <img src={founder.url} alt={p.name} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+                  ) : (
+                    <div className="absolute inset-0 flex items-center justify-center text-white/30 font-display text-7xl">
+                      {p.name.split(" ").map(n => n[0]).slice(0, 2).join("")}
+                    </div>
+                  )}
+                  <div className="absolute inset-x-0 bottom-0 p-6 bg-gradient-to-t from-black/90 to-transparent text-white">
+                    <div className="text-xs uppercase tracking-widest text-gold">{p.role}</div>
+                    <div className="mt-1 font-display text-2xl leading-tight">{p.name}</div>
+                    <div className="text-sm text-white/70 mt-1">{p.country}</div>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-secondary py-20">
+        <div className="container-pa">
+          <h2 className="text-2xl font-display mb-8">Advisory Council</h2>
+          <div className="grid gap-6 md:grid-cols-3">
+            {COUNCIL.map((p) => (
+              <div key={p.name} className="rounded-2xl border border-border bg-card p-8">
+                <div className="text-xs uppercase tracking-widest text-gold font-semibold">Advisor</div>
+                <div className="mt-2 font-display text-xl">{p.name}</div>
+                <div className="text-sm text-muted-foreground mt-1">{p.country}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
