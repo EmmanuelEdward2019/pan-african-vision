@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, Check } from "lucide-react";
-import { ORGANS, ORGAN_COLOR } from "@/lib/organs";
+import { ORGANS, ORGAN_COLOR, type Organ } from "@/lib/organs";
 
 export const Route = createFileRoute("/organs/$slug")({
   loader: ({ params }) => {
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/organs/$slug")({
 });
 
 function OrganDetail() {
-  const organ = Route.useLoaderData();
+  const organ = Route.useLoaderData() as Organ;
   const color = ORGAN_COLOR[organ.color];
   return (
     <>
@@ -46,7 +46,7 @@ function OrganDetail() {
             <h2 className="mt-4 text-3xl font-display text-balance">The work this organ leads.</h2>
           </div>
           <ul className="lg:col-span-8 space-y-4">
-            {organ.functions.map((f) => (
+            {organ.functions.map((f: string) => (
               <li key={f} className="flex gap-4 rounded-2xl border border-border bg-card p-6">
                 <span className="h-10 w-10 shrink-0 rounded-full flex items-center justify-center" style={{ background: color }}>
                   <Check className="h-5 w-5 text-white" />
