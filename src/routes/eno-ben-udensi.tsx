@@ -30,7 +30,7 @@ function ProfilePage() {
               Dr. (Mrs.) Eno Ben Udensi
             </h1>
             <p className="text-xl text-white/80 leading-relaxed mb-8">
-              A visionary African woman leader whose work reflects excellence, compassion, resilience, integrity, and a lifelong dedication to empowering women and advancing humanity.
+              A policy expert, Pan African gender advocate, and Head of Mission for Pan African Women Projects (PAWP).
             </p>
           </div>
         </div>
@@ -39,28 +39,29 @@ function ProfilePage() {
       <section className="py-24 bg-background">
         <div className="container-pa max-w-4xl space-y-8 text-lg leading-relaxed text-foreground/90">
           <p>
-            Eno Ben Udensi is a Nigerian woman, policy advocate, humanitarian leader, instructor, writer, evangelist, and social development activist whose work spans governance advocacy, women empowerment, humanitarian services, and Pan-African development initiatives across Africa and the Diaspora. A Nigerian woman in the Diaspora, she is widely recognized for her commitment to social justice, leadership development, civic engagement, and humanitarian advancement within international and grassroots communities.
+            Dr. Mrs. Eno Ben Udensi is a prominent Nigerian woman in Diaspora. A policy expert and Pan African gender Advocate. She is Head of Mission PAN AFRICAN WOMEN PROJECTS (PAWP). She is a mobilizer and over the years has mobilized African women for leadership, electoral participation, and economic empowerment.
           </p>
+          <h2 className="text-2xl font-bold mt-8 mb-4 text-foreground">Key Roles & Campaigner</h2>
           <p>
-            Born into the family of Obong and Mrs. Asuquo Etukeyen (OON), the pioneer Secretary to the State Government, Akwa Ibom State and former Director-General Council, Aso Rock Villa, Abuja, Eno Ben Udensi hails from Ikot Obong Ikot Inyang Village in Etinan Local Government Area, Akwa Ibom State. Her upbringing was deeply rooted in leadership, service, discipline, and community values, which have continued to shape her lifelong dedication to humanity and nation-building.
+            Campaigner for establishment of developmental projects across Africa for women and children through the Pan African Women Projects partners across the continent and Diaspora.
           </p>
+          <h3 className="text-xl font-semibold mt-6 mb-2 text-foreground">International Election Observer</h3>
           <p>
-            She currently serves as the Head of Mission for the Pan African Women Projects, an international organization uniting women from the fifty-four (54) African nations and the Diaspora toward collective advancement, inclusion, leadership, and sustainable development. Through this role, she has championed initiatives focused on women’s rights, youth empowerment, education, humanitarian outreach, peacebuilding, and cross-border collaboration among African communities globally.
+            Led PAWP delegations to monitor elections across Africa to promote credible, peaceful, and inclusive polls.
           </p>
-          <p>
-            Over the years, Eno Ben Udensi has played strategic roles in election observation and democratic monitoring missions across several African countries and beyond, leading and coordinating teams committed to transparency, electoral integrity, democratic accountability, and civic participation. Her work in governance and public policy advocacy has positioned her as a respected voice in conversations surrounding democracy, gender inclusion, leadership ethics, and sustainable nation-building in Africa.
+          <h3 className="text-xl font-semibold mt-6 mb-2 text-foreground">Advocacy Focus</h3>
+          <ul className="list-disc pl-6 space-y-2 mt-2">
+            <li>Women’s political participation & advocacy drives</li>
+            <li>Sustainable democracy & institution building</li>
+            <li>Creative industry & SME empowerment for women and youths</li>
+            <li>Peacebuilding and conflict mitigation</li>
+            <li>Health, education, and girl-child advocacy in schools and communities</li>
+          </ul>
+          <p className="mt-8">
+            Under her leadership, PAWP has reached millions of women through various projects, voter education, skills acquisition, and policy advocacy. She has built partnerships with AU, ECOWAS, UN Women, Electoral Bodies in Africa, and First Ladies across Africa to advance gender-responsive governance.
           </p>
-          <p>
-            As an instructor and mentor, she has trained and inspired emerging leaders, advocates, and social impact professionals, equipping them with the knowledge and tools required for transformational leadership and community engagement. She is also a prolific writer whose works and public engagements address critical social, political, developmental, and faith-based issues affecting Africa and its people.
-          </p>
-          <p>
-            Driven by a deep passion for humanitarian and social services, Eno Ben Udensi has remained actively involved in initiatives supporting vulnerable populations, promoting social welfare, and fostering inclusive development across communities. Her commitment to service, advocacy, faith, and Pan-African unity continues to impact lives across borders and sectors.
-          </p>
-          <p>
-            She is married to Mr. Benjamin Onyekwere Udensi, a medical scientist, consultant and businessman. A Nigerian in Diaspora, he hails from Orlu Local Government Area, Imo State, from the community of Iheteowerri, and the marriage is blessed with children.
-          </p>
-          <p className="font-medium text-primary text-xl border-l-4 border-gold pl-6 py-2">
-            Eno Ben Udensi is regarded as a visionary African woman leader whose work reflects excellence, compassion, resilience, integrity, and a lifelong dedication to empowering women, advancing humanity, strengthening democratic values, and shaping a more equitable future for Africa and the global African community.
+          <p className="font-medium text-primary text-xl border-l-4 border-gold pl-6 py-2 mt-8">
+            A respected voice on African democracy and women’s leadership, she is frequently engaged as a speaker, panelist, and advisor on elections, gender, and development.
           </p>
         </div>
       </section>
