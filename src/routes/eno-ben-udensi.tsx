@@ -41,7 +41,7 @@ function ProfilePage() {
           <p>
             Dr. Mrs. Eno Ben Udensi is a prominent Nigerian woman in Diaspora. A policy expert and Pan African gender Advocate. She is Head of Mission PAN AFRICAN WOMEN PROJECTS (PAWP). She is a mobilizer and over the years has mobilized African women for leadership, electoral participation, and economic empowerment.
           </p>
-          <h2 className="text-2xl font-bold mt-8 mb-4 text-foreground">Key Roles & Campaigner</h2>
+          <h2 className="text-2xl font-bold mt-8 mb-4 text-foreground">Key Roles</h2>
           <p>
             Campaigner for establishment of developmental projects across Africa for women and children through the Pan African Women Projects partners across the continent and Diaspora.
           </p>
