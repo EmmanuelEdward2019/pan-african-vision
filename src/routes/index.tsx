@@ -115,7 +115,7 @@ function HomePage() {
               <span className="h-1.5 w-1.5 rounded-full bg-gold" />
               {current.eyebrow}
             </div>
-            <h1 className="mt-6 text-5xl md:text-7xl lg:text-8xl font-display leading-[0.95] text-balance whitespace-pre-line">
+            <h1 className="mt-6 text-4xl md:text-5xl lg:text-6xl font-display leading-[0.95] text-balance whitespace-pre-line">
               {current.title}
             </h1>
             <p className="mt-6 max-w-2xl text-lg md:text-xl text-white/85 text-pretty">{current.text}</p>

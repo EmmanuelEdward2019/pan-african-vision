@@ -20,7 +20,6 @@ const BOARD = [
 ];
 
 const COUNCIL = [
-  { name: "Dr. Joyce Banda", country: "Malawi" },
   { name: "Amb. Gertrude Mongella", country: "Tanzania" },
   { name: "Prof. Lamiaa Mohsen", country: "Egypt" },
 ];
