@@ -70,10 +70,9 @@ function AboutPage() {
           </div>
           <div className="rounded-3xl bg-gradient-royal text-white p-10">
             <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Mission</div>
-            <h3 className="mt-4 text-3xl font-display">To alleviate poverty across Africa.</h3>
-            <p className="mt-6 text-white/80 leading-relaxed">
-              Through the efforts and contributions of women — using developmental projects in education, health, empowerment, advocacy, investment and humanitarian intervention.
-            </p>
+            <h3 className="mt-4 text-2xl font-display leading-tight">
+              To build developmental projects, mobilize, empower, and position African women as central leaders in achieving sustainable and inclusive governance.
+            </h3>
           </div>
         </div>
       </section>

@@ -185,7 +185,7 @@ function HomePage() {
               PAWP was born from a deep study of the dehumanizing plights faced by African women, particularly in rural communities — the untapped potential, the traditional and economic handicaps, and the inattention of governments to women, children and persons with disability.
             </p>
             <p className="text-2xl font-display text-primary italic">
-              "We work to alleviate poverty in Africa through the efforts and contributions of women — using developmental projects."
+              "To build developmental projects, mobilize, empower, and position African women as central leaders in achieving sustainable and inclusive governance."
             </p>
           </div>
         </div>
