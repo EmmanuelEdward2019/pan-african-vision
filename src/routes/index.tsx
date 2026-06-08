@@ -188,7 +188,7 @@ function HomePage() {
           </div>
         ))}
 
-        <div className="relative z-10 container-pa flex min-h-[100svh] flex-col justify-end pb-24 pt-32">
+        <div className="relative z-10 container-pa flex min-h-[100svh] flex-col justify-end pb-40 md:pb-24 pt-32">
           <div key={slide} className="reveal max-w-4xl text-white">
             <h1 className="mt-6 text-4xl md:text-5xl lg:text-6xl font-display leading-[0.95] text-balance whitespace-pre-line">
               {current.title}

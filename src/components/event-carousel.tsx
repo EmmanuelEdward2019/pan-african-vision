@@ -23,23 +23,32 @@ export function EventCarousel() {
       </div>
 
       {/* Marquee Wrapper */}
-      <div className="flex w-full overflow-hidden relative group">
+      <div className="flex w-full overflow-x-auto md:overflow-hidden relative group snap-x snap-mandatory pb-4 scrollbar-hide">
         <style dangerouslySetInnerHTML={{__html: `
           @keyframes marquee {
             0% { transform: translateX(0); }
             100% { transform: translateX(-50%); }
           }
-          .animate-marquee {
-            animation: marquee 40s linear infinite;
+          @media (min-width: 768px) {
+            .animate-marquee-desktop {
+              animation: marquee 40s linear infinite;
+            }
+            .animate-marquee-desktop:hover {
+              animation-play-state: paused;
+            }
           }
-          .animate-marquee:hover {
-            animation-play-state: paused;
+          .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+          }
+          .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
           }
         `}} />
-        <div className="flex w-max animate-marquee gap-4 px-2">
+        <div className="flex w-max animate-marquee-desktop gap-4 px-4 md:px-2">
           {/* Duplicate list twice for seamless looping */}
           {[...EVENT_IMAGES, ...EVENT_IMAGES].map((img, i) => (
-            <div key={i} className="relative h-64 md:h-80 rounded-2xl overflow-hidden shrink-0">
+            <div key={i} className="relative h-64 md:h-80 rounded-2xl overflow-hidden shrink-0 snap-center">
               <img src={img} alt={`Event ${i}`} className="w-auto h-full object-contain hover:scale-105 transition-transform duration-500 bg-black/5" loading="lazy" />
             </div>
           ))}
