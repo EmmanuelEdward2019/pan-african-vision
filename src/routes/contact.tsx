@@ -50,15 +50,29 @@ function ContactPage() {
               tag="Head Office"
               title="Sandton, South Africa"
               address={["2nd Floor West Towers", "Nelson Mandela Square, Maude Street", "Sandton 2196, Republic of South Africa"]}
-              phone="+27 82 997 3018"
-              email="pawpsouthafrica@gmail.com"
+              phone="+27 84 532 6837"
+              email={["info@panafricanwomenprojects.org", "pawpsouthafrica@gmail.com"]}
             />
             <Office
-              tag="West Africa Regional Office"
+              tag="West African Regional Office"
               title="Abuja, Nigeria"
-              address={["Suit 408, 4th Floor Adamawa Plaza", "Federal High Court, Central Business District", "Abuja, Nigeria"]}
-              phone="+234 813 756 0767"
+              address={["Suite 408, 4th Floor, Adamawa Plaza", "Plot 1099, 1st Avenue", "Central Business Center", "Federal Capital Territory, Abuja, Nigeria"]}
+              phone={["+234 802 076 5437", "+234 818 999 9299"]}
+              email="wa@panafricanwomenprojects.org"
+            />
+            <Office
+              tag="Sierra Leone Office"
+              title="Freetown, Sierra Leone"
+              address={["13 Whenzle Street", "Freetown - Sierra Leone"]}
+              phone="+232 73 926 117"
               email="info@panafricanwomenprojects.org"
+            />
+            <Office
+              tag="Liberia Office"
+              title="Monrovia, Liberia"
+              address={["House 1, Sheriff Beach Estate", "Congo Town", "Monrovia, Liberia"]}
+              phone="+231 8882 81157"
+              email="liberia@panafricanwomenprojects.org"
             />
           </div>
         </div>
@@ -76,15 +90,17 @@ function Field({ label, name, type = "text" }: { label: string; name: string; ty
   );
 }
 
-function Office({ tag, title, address, phone, email }: { tag: string; title: string; address: string[]; phone: string; email: string }) {
+function Office({ tag, title, address, phone, email }: { tag: string; title: string; address: string[]; phone: string | string[]; email: string | string[] }) {
+  const phones = Array.isArray(phone) ? phone : [phone];
+  const emails = Array.isArray(email) ? email : [email];
   return (
     <div className="rounded-3xl border border-border bg-card p-8">
       <div className="text-xs uppercase tracking-widest text-gold font-semibold">{tag}</div>
       <h3 className="mt-2 text-2xl font-display">{title}</h3>
       <div className="mt-5 space-y-3 text-sm">
         <div className="flex gap-3"><MapPin className="h-4 w-4 mt-0.5 text-primary shrink-0" /><div>{address.map((l) => <div key={l}>{l}</div>)}</div></div>
-        <div className="flex gap-3"><Phone className="h-4 w-4 mt-0.5 text-primary shrink-0" />{phone}</div>
-        <a href={`mailto:${email}`} className="flex gap-3 hover:text-primary"><Mail className="h-4 w-4 mt-0.5 text-primary shrink-0" />{email}</a>
+        <div className="flex gap-3"><Phone className="h-4 w-4 mt-0.5 text-primary shrink-0" /><div>{phones.map((p) => <div key={p}>{p}</div>)}</div></div>
+        <div className="flex gap-3"><Mail className="h-4 w-4 mt-0.5 text-primary shrink-0" /><div>{emails.map((e) => <a key={e} href={`mailto:${e}`} className="block hover:text-primary">{e}</a>)}</div></div>
       </div>
     </div>
   );

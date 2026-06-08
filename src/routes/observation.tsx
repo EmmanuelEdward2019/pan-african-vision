@@ -3,6 +3,9 @@ import democracy from "@/assets/democracy.jpg";
 import africaMap from "@/assets/Pan African.png";
 import { FileText, ShieldCheck, Vote, Download, PlayCircle } from "lucide-react";
 import { EventCard } from "@/components/EventCard";
+import { MediaScrollTicker } from "@/components/MediaScrollTicker";
+import ariseVideo from "@/assets/INT'L OBSERVER ON ELECTION.mp4";
+
 // Workshop Images (Malawi)
 import wk1 from "@/assets/workshop1.jpeg";
 import wk2 from "@/assets/workshop2.jpeg";
@@ -70,6 +73,35 @@ import sh10 from "@/assets/shagari 10.jpeg";
 import sh12 from "@/assets/shagari 12.jpeg";
 import sh14 from "@/assets/shagari 14.jpeg";
 import sh15 from "@/assets/shagari 15.jpeg";
+
+// Osun Women March Images
+import ma1 from "@/assets/Match.jpeg";
+import ma2 from "@/assets/Match 2.jpeg";
+import ma3 from "@/assets/Match 3.jpeg";
+import ma4 from "@/assets/Match 4.jpeg";
+import ma5 from "@/assets/Match 5.jpeg";
+import ma6 from "@/assets/Match 6.jpeg";
+import ma7 from "@/assets/Match 7.jpeg";
+import ma8 from "@/assets/Match 8.jpeg";
+import ma9 from "@/assets/Match 9.jpeg";
+import ma10 from "@/assets/Match 10.jpeg";
+import ma11 from "@/assets/Match 11.jpeg";
+import ma13 from "@/assets/Match 13.jpeg";
+import ma14 from "@/assets/Match 14.jpeg";
+import ma15 from "@/assets/Match 15.jpeg";
+import ma16 from "@/assets/Match 16.jpeg";
+
+// Oyo Market Sensitization Images
+import oyo1 from "@/assets/Oyo.jpeg";
+import oyo2 from "@/assets/Oyo2.jpeg";
+import oyo3 from "@/assets/Oyo 3.jpeg";
+import oyo4 from "@/assets/Oyo 4.jpeg";
+import oyo5 from "@/assets/Oyo 5.jpeg";
+import oyo6 from "@/assets/Oyo 6.jpeg";
+import oyo7 from "@/assets/Oyo 7.jpeg";
+import oyo8 from "@/assets/Oyo 8.jpeg";
+import oyo9 from "@/assets/Oyo 9.jpeg";
+import oyo10 from "@/assets/Oyo 10.jpeg";
 
 // Itam PVC Drive Images
 import it1 from "@/assets/Itam 1.jpeg";
@@ -170,7 +202,7 @@ const ACCREDITATIONS = [
   },
 ];
 
-const VIDEOS = [
+const VIDEOS: { title: string; subtitle?: string; videoId?: string; videoSrc?: string }[] = [
   {
     title: "PAWP Takes Campaign On PVC Collection To Nassarawa",
     videoId: "GdtYTcQ2NUc"
@@ -182,6 +214,27 @@ const VIDEOS = [
   {
     title: "NGO, INEC Emback On PVC Collection Sensitisation in Owerri",
     videoId: "mcc8NLjnCNk"
+  },
+  {
+    title: "Osun Governorship Election: International Observer Reacts To Outcome",
+    videoId: "u2eUk_xZIyI"
+  },
+  {
+    title: "PAWP Wants INEC To Engage More Women In Political Participation",
+    videoId: "GaUK7tobicQ"
+  },
+  {
+    title: "In the news: Arise News - Abia: PAWP reacts on the election of Sierra Leone",
+    videoSrc: ariseVideo
+  },
+  {
+    title: "PAWP ask that democracy be allowed to thrive in Kano State",
+    subtitle: "Kano Tribunal Judgment: CSOs Call On Judiciary To Uphold Justice",
+    videoId: "kae-kyxNkII"
+  },
+  {
+    title: "Ekiti Governorship Election: I.N.E.C. Distribute Sensitive Materials | NEWS",
+    videoId: "oMo5vyNJf7E"
   }
 ];
 
@@ -286,6 +339,44 @@ const OBSERVATION_EVENTS_DATA = [
     ),
     gallery: [it1, it2, it3, it4, it5, it6, it7, it8, it9, it10, it11, it12, it13, it14, it15, it16, it17, it18, it19, it20, it21],
   },
+  {
+    id: "osun-women-march",
+    title: "1,000 Women March in Osun, Promoting a Peaceful 2022 Governorship Election",
+    date: "2022",
+    location: "Osun State, Nigeria",
+    theme: "Peaceful Elections and Active Participation",
+    preview: "A massive march of 1,000 women in Osun promoting a peaceful environment for the 2022 Governorship Election.",
+    content: (
+      <>
+        <p>
+          In the lead up to the highly anticipated Osun 2022 Governorship Election, Pan African Women Projects organized a massive sensitization march featuring over 1,000 women across Osun State.
+        </p>
+        <p>
+          This powerful demonstration was dedicated to promoting peace, discouraging electoral violence, and encouraging active voter participation. The women's march served as a strong statement that peace is a fundamental prerequisite for a credible democratic process and highlighted the critical role women play in safeguarding electoral integrity.
+        </p>
+      </>
+    ),
+    gallery: [ma1, ma2, ma3, ma4, ma5, ma6, ma7, ma8, ma9, ma10, ma11, ma13, ma14, ma15, ma16]
+  },
+  {
+    id: "oyo-market-sensitization",
+    title: "Market Sensitization Workshop in partnership with INEC",
+    date: "2022",
+    location: "Ibadan, Oyo State, Nigeria",
+    theme: "Voter Education and Electoral Participation",
+    preview: "A grassroots market sensitization workshop in Ibadan, conducted in partnership with INEC to drive voter education.",
+    content: (
+      <>
+        <p>
+          In a strategic move to reach grassroots populations, Pan African Women Projects partnered with the Independent National Electoral Commission (INEC) to conduct a targeted market sensitization workshop in Ibadan, Oyo State.
+        </p>
+        <p>
+          This initiative brought vital voter education directly to where women gather daily. By engaging women in the market squares, PAWP successfully disseminated information regarding voter registration, PVC collection, and the importance of peaceful participation in the electoral process, bridging the gap between the electoral management body and everyday citizens.
+        </p>
+      </>
+    ),
+    gallery: [oyo1, oyo2, oyo3, oyo4, oyo5, oyo6, oyo7, oyo8, oyo9, oyo10]
+  }
 ];
 
 function ObservationPage() {
@@ -305,6 +396,8 @@ function ObservationPage() {
         </div>
       </section>
 
+      <MediaScrollTicker />
+
       <section className="py-24">
         <div className="container-pa grid gap-10 md:grid-cols-3">
           {[
@@ -321,15 +414,6 @@ function ObservationPage() {
         </div>
       </section>
 
-      <section className="py-24 bg-secondary">
-        <div className="container-pa max-w-4xl text-center">
-          <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold mb-2">Foundation of Observation</div>
-          <h2 className="text-4xl font-display text-primary">Pan African Women Conference 2009</h2>
-          <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
-            The 2009 conference strengthened PAWP's continental presence and laid the foundation for subsequent advocacy on electoral participation, peace mediation, and economic empowerment. It produced a robust network of women leaders who became foundational partners in PAWP's continental election observation and democracy programmes.
-          </p>
-        </div>
-      </section>
 
       <section className="bg-primary text-white py-24">
         <div className="container-pa grid gap-12 lg:grid-cols-12 items-center">
@@ -359,21 +443,35 @@ function ObservationPage() {
             {VIDEOS.map((video, idx) => (
               <div key={idx} className="bg-card rounded-2xl overflow-hidden border border-border shadow-sm flex flex-col hover:-translate-y-1 transition-transform duration-300">
                 <div className="aspect-video w-full">
-                  <iframe
-                    width="100%"
-                    height="100%"
-                    src={`https://www.youtube.com/embed/${video.videoId}`}
-                    title={video.title}
-                    frameBorder="0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    className="w-full h-full"
-                  ></iframe>
+                  {video.videoId ? (
+                    <iframe
+                      width="100%"
+                      height="100%"
+                      src={`https://www.youtube.com/embed/${video.videoId}`}
+                      title={video.title}
+                      frameBorder="0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      className="w-full h-full"
+                    ></iframe>
+                  ) : video.videoSrc ? (
+                    <video
+                      controls
+                      src={video.videoSrc}
+                      title={video.title}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : null}
                 </div>
                 <div className="p-6 flex-grow flex flex-col">
                   <h3 className="text-lg font-display text-foreground leading-snug">
                     {video.title}
                   </h3>
+                  {video.subtitle && (
+                    <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
+                      {video.subtitle}
+                    </p>
+                  )}
                 </div>
               </div>
             ))}

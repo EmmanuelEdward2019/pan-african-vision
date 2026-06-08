@@ -1,13 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import liberia from "@/assets/liberia.jpg";
-import health from "@/assets/health.jpg";
+import healthPlaceholder from "@/assets/healthcare.jpg"; // Use this as the placeholder for Bong County
 import mat1 from "@/assets/Maternity Center.jpeg";
 import mat2 from "@/assets/Maternity Center1.jpeg";
 import mat3 from "@/assets/maternity Center2.jpeg";
 import mat4 from "@/assets/maternity Center3.jpeg";
 import mat5 from "@/assets/Maternity Center4.jpeg";
 import mat6 from "@/assets/Maternity Center5.jpeg";
-import { MapPin, Calendar, Users } from "lucide-react";
+import { ProjectCard } from "@/components/ProjectCard";
 
 export const Route = createFileRoute("/projects")({
   head: () => ({
@@ -21,76 +21,88 @@ export const Route = createFileRoute("/projects")({
   component: ProjectsPage,
 });
 
-const TIMELINE = [
-  { date: "Q2 2024", title: "Flag-off Ceremony", text: "Project formally launched in partnership with Liberian community leaders." },
-  { date: "Q3 2024", title: "Site Preparation", text: "Land cleared, foundations laid, local labor cooperative established." },
-  { date: "Q4 2024", title: "Structural Build", text: "Main maternity ward walls and roof completed." },
-  { date: "2025", title: "Equipment & Training", text: "Medical equipment procurement and midwife training program launched." },
-  { date: "2026", title: "Opening", text: "Full operational handover to community health network." },
+const PROJECTS_DATA = [
+  {
+    title: "Construction of a Maternity Centre in Liberia",
+    featuredImage: mat3,
+    status: "Flagship · Ongoing",
+    date: "Flagged off 2024 — Present",
+    location: "Monrovia Region, Liberia",
+    beneficiaries: "12,000 women & children to benefit",
+    preview: "Our ongoing flagship project constructing a dedicated maternity centre in the Monrovia region to drastically improve maternal and infant health outcomes.",
+    content: (
+      <>
+        <p>
+          As part of our commitment to reducing maternal and infant mortality across Africa, Pan African Women Projects has undertaken the construction of a fully equipped Maternity Centre in the Monrovia region of Liberia.
+        </p>
+        <p>
+          This facility will serve as a sanctuary for expecting mothers, providing essential pre-natal, delivery, and post-natal care. We are working closely with local health authorities and community leaders to ensure the facility meets the highest standards and becomes a self-sustaining beacon of healthcare for the community.
+        </p>
+      </>
+    ),
+    timeline: [
+      { date: "Q2 2024", title: "Flag-off Ceremony", text: "Project formally launched in partnership with Liberian community leaders." },
+      { date: "Q3 2024", title: "Site Preparation", text: "Land cleared, foundations laid, local labor cooperative established." },
+      { date: "Q4 2024", title: "Structural Build", text: "Main maternity ward walls and roof completed." },
+      { date: "2025", title: "Equipment & Training", text: "Medical equipment procurement and midwife training program launched." },
+      { date: "2026", title: "Opening", text: "Full operational handover to community health network." },
+    ],
+    gallery: [mat1, mat2, mat3, mat4, mat5, mat6]
+  },
+  {
+    title: "A Modern Maternity Centre in Bong County, Liberia",
+    featuredImage: healthPlaceholder,
+    status: "Upcoming Project",
+    date: "Flagged off 2024",
+    location: "Bong County, Liberia",
+    preview: "A step in reducing maternal & infant mortality rate by Pan African Women Projects.",
+    content: (
+      <div className="space-y-4">
+        <p>
+          Maternal and infant mortality has become one of the great concerns and calamities bedevilling the African nations. So many women, especially the rural dwellers are without doubt the victims of this nightmare. Poor government funding and attention among others have given rise to this sorry state of the African women. Besides, lack of education, poverty, lack of infrastructure and access to medicare, have contributed immensely to this nightmare.
+        </p>
+        <p>
+          As women and mothers of Africa, we cannot fold our hands and watch our fellow African sisters lose their lives and that of the unborn child anymore hence the urgent step for this project. Pan African Women Projects has thus made it a priority among its numerous projects in the year 2024 to confront this danger head on. As such, we are poised to partner with various agencies, government, corporate bodies and philanthropists to fight this scourge bedevilling the African women and child.
+        </p>
+        <p>
+          At present, Pan African Women Projects with the support of its partners and donations has flagged off the building of a modern maternity Centre in the Bong County of Liberia. This we hope is a step in the right direction and the first among the many that will be built across the various counties of Liberia as we hope it will obviously go a long way to reduce this threat in the Liberian society.
+        </p>
+        <p>
+          To reduce maternal and infant mortality rate, it requires a multifaceted approach that addresses the socioeconomic, cultural, and health system factors influencing maternal and child health outcomes. Liberia has made strides in rebuilding its healthcare system following years of conflict and instability but still faces significant challenges in improving maternal and infant health.
+        </p>
+        <p>
+          Moving forward, Liberia must prioritise investments in healthcare infrastructure, expand access to maternal and child health services, promote health education and behaviour change, empower women and girls, strengthen community-based interventions, and address underlying socioeconomic determinants of health.
+        </p>
+        <p>
+          By implementing these recommendations and fostering collaboration between government agencies, civil society organisations, international partners, and local communities, Liberia can make significant progress in reducing maternal and infant mortality rates and improving the health and well-being of its population. It is essential to sustain momentum, monitor progress, and adapt strategies to ensure that no mother or child is left behind in Her Excellency Mrs Katumu Boakai journey towards better maternal and child health outcomes.
+        </p>
+      </div>
+    ),
+    galleryPlaceholder: "Pictures and Videos are coming soon for this project"
+  }
 ];
 
 function ProjectsPage() {
   return (
-    <>
+    <div className="bg-background min-h-screen">
       <section className="relative pt-40 pb-24 bg-primary text-white overflow-hidden">
         <img src={liberia} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" />
         <div className="absolute inset-0 bg-gradient-to-b from-primary/60 to-primary" />
         <div className="container-pa relative">
           <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Current Projects</div>
-          <h1 className="mt-4 text-5xl md:text-7xl font-display leading-[1] max-w-4xl text-balance">Building Africa, <span className="italic text-gold">one community</span> at a time.</h1>
+          <h1 className="mt-4 text-5xl md:text-7xl font-display leading-[1] max-w-4xl text-balance">
+            Building Africa, <span className="italic text-gold">one community</span> at a time.
+          </h1>
         </div>
       </section>
 
-      {/* Flagship */}
       <section className="py-24">
-        <div className="container-pa">
-          <div className="relative overflow-hidden rounded-3xl">
-            <img src={mat3} alt="Liberia maternity centre" className="w-full h-[60vh] object-cover" loading="lazy" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-            <div className="absolute bottom-0 left-0 right-0 p-10 text-white">
-              <div className="inline-flex items-center gap-2 rounded-full bg-gold px-3 py-1 text-xs font-semibold text-gold-foreground uppercase tracking-wider">Flagship · Ongoing</div>
-              <h2 className="mt-4 text-4xl md:text-6xl font-display max-w-3xl text-balance">Construction of a Maternity Centre in Liberia.</h2>
-              <div className="mt-4 flex flex-wrap gap-6 text-sm text-white/85">
-                <span className="inline-flex items-center gap-2"><MapPin className="h-4 w-4 text-gold" /> Monrovia Region, Liberia</span>
-                <span className="inline-flex items-center gap-2"><Calendar className="h-4 w-4 text-gold" /> Flagged off 2024 — Present</span>
-                <span className="inline-flex items-center gap-2"><Users className="h-4 w-4 text-gold" /> 12,000 women & children to benefit</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Timeline */}
-          <div className="mt-20 grid gap-16 lg:grid-cols-12">
-            <div className="lg:col-span-4">
-              <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Progress Timeline</div>
-              <h3 className="mt-4 text-3xl font-display">From flag-off to first delivery.</h3>
-            </div>
-            <ol className="lg:col-span-8 relative border-l-2 border-gold/40 pl-8 space-y-10">
-              {TIMELINE.map((t, i) => (
-                <li key={i} className="relative">
-                  <span className="absolute -left-[37px] h-4 w-4 rounded-full bg-gold ring-4 ring-background" />
-                  <div className="text-xs uppercase tracking-widest text-gold font-semibold">{t.date}</div>
-                  <div className="mt-1 text-xl font-display">{t.title}</div>
-                  <p className="mt-2 text-muted-foreground">{t.text}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
+        <div className="container-pa max-w-5xl flex flex-col gap-12">
+          {PROJECTS_DATA.map((project, index) => (
+            <ProjectCard key={index} project={project} index={index} />
+          ))}
         </div>
       </section>
-
-      {/* Gallery */}
-      <section className="py-24 bg-secondary">
-        <div className="container-pa">
-          <h2 className="text-3xl font-display mb-8">Project gallery</h2>
-          <div className="grid gap-4 md:grid-cols-3">
-            {[mat1, mat2, mat3, mat4, mat5, mat6].map((img, i) => (
-              <div key={i} className="overflow-hidden rounded-2xl">
-                <img src={img} alt={`Liberia Maternity Center ${i + 1}`} className="aspect-[4/3] w-full object-cover hover:scale-105 transition-transform duration-700" loading="lazy" />
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-    </>
+    </div>
   );
 }

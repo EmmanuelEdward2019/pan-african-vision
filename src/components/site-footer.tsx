@@ -49,9 +49,14 @@ export function SiteFooter() {
             Nelson Mandela Square, Maude Street<br />
             Sandton 2196, South Africa
           </address>
-          <a href="mailto:pawpsouthafrica@gmail.com" className="mt-3 inline-flex items-center gap-2 text-sm text-gold hover:underline">
-            <Mail className="h-4 w-4" /> pawpsouthafrica@gmail.com
-          </a>
+          <div className="mt-3 flex flex-col gap-2">
+            <a href="mailto:info@panafricanwomenprojects.org" className="inline-flex items-center gap-2 text-sm text-gold hover:underline">
+              <Mail className="h-4 w-4" /> info@panafricanwomenprojects.org
+            </a>
+            <a href="mailto:pawpsouthafrica@gmail.com" className="inline-flex items-center gap-2 text-sm text-gold hover:underline">
+              <Mail className="h-4 w-4" /> pawpsouthafrica@gmail.com
+            </a>
+          </div>
         </div>
       </div>
 
