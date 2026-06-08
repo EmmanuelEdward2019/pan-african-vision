@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import democracy from "@/assets/democracy.jpg";
 import africaMap from "@/assets/Pan African.png";
+import aw2009 from "@/assets/Pan African Women Conference 2009.jpeg";
 import { FileText, ShieldCheck, Vote } from "lucide-react";
 
 export const Route = createFileRoute("/observation")({
@@ -44,6 +45,21 @@ function ObservationPage() {
               <p className="mt-3 text-muted-foreground">{d}</p>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section className="py-24 bg-secondary">
+        <div className="container-pa grid gap-12 lg:grid-cols-2 items-center">
+          <div className="rounded-2xl overflow-hidden shadow-lg border border-border">
+            <img src={aw2009} alt="Pan African Women Conference 2009" className="w-full h-auto object-cover" loading="lazy" />
+          </div>
+          <div className="lg:pl-8">
+            <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold mb-2">Foundation of Observation</div>
+            <h2 className="text-3xl font-display text-primary">Pan African Women Conference 2009</h2>
+            <p className="mt-4 text-muted-foreground leading-relaxed">
+              The 2009 conference strengthened PAWP's continental presence and laid the foundation for subsequent advocacy on electoral participation, peace mediation, and economic empowerment. It produced a robust network of women leaders who became foundational partners in PAWP's continental election observation and democracy programmes.
+            </p>
+          </div>
         </div>
       </section>
 

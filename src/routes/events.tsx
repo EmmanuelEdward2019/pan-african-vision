@@ -42,6 +42,7 @@ import aw2012_14 from "@/assets/Awards14.jpeg";
 import aw2012_15 from "@/assets/Awards15.jpeg";
 import aw2012_16 from "@/assets/Awards16.jpeg";
 import aw2012_17 from "@/assets/Awards17.jpeg";
+import aw2009 from "@/assets/Pan African Women Conference 2009.jpeg";
 
 export const Route = createFileRoute("/events")({
   head: () => ({
@@ -294,20 +295,62 @@ function EventsPage() {
         <div className="container-pa">
           <div className="bg-card rounded-3xl border border-border overflow-hidden shadow-sm">
             <div className="p-8 lg:p-12">
-              <div className="text-sm font-semibold text-gold uppercase tracking-wider mb-2">2009</div>
+              <div className="text-sm font-semibold text-gold uppercase tracking-wider mb-2">2009 • Sandton Convention Centre, Sandton, South Africa</div>
               <h3 className="text-3xl md:text-4xl font-display text-primary">Pan African Women Conference 2009</h3>
-              <p className="mt-4 text-lg text-muted-foreground">
-                Our inaugural conference laying the groundwork for continental advocacy and women's empowerment across Africa.
-              </p>
               
-              {/* Placeholder for 2009 Event Gallery */}
+              <div className="mt-8 prose prose-lg prose-p:text-muted-foreground max-w-none">
+                <p>
+                  <strong>Background:</strong> The <em>Pan African Women Conference 2009</em> was convened by Pan African Women Projects at the Sandton Convention Centre, Johannesburg, as a landmark gathering of African women leaders, policymakers, civil society actors, and development partners.
+                </p>
+                
+                <h4 className="text-lg font-bold text-primary mt-6">Theme</h4>
+                <p className="text-muted-foreground italic text-lg">"African Women: Repositioning for Leadership, Peace and Development"</p>
+
+                <h4 className="text-lg font-bold text-primary mt-6">Objectives</h4>
+                <p className="text-muted-foreground text-sm">Unite African women from the 54 nations and the diaspora to set a common agenda for gender equality:</p>
+                <ol className="list-decimal pl-5 text-muted-foreground text-sm space-y-1">
+                  <li>Advance women's political participation</li>
+                  <li>Leadership in governance and peacebuilding</li>
+                  <li>Address key challenges affecting women: poverty, HIV/AIDS, conflict, and economic exclusion</li>
+                  <li>Build a continental network for advocacy, mentorship, and resource mobilization</li>
+                </ol>
+
+                <h4 className="text-lg font-bold text-primary mt-6">Key Highlights</h4>
+                <ul className="list-disc pl-5 text-muted-foreground text-sm space-y-1">
+                  <li><strong>Attendance:</strong> Over 800 delegates including ministers, parliamentarians, traditional leaders, entrepreneurs, and grassroots organizers from across Africa and the diaspora</li>
+                  <li><strong>High-Level Panels:</strong> Discussions on women in elected office, peace and security, trade, and health</li>
+                  <li><strong>Presentation:</strong> 1st Blueprint of PAN AFRICAN WOMEN TRUST FUND AND BANK</li>
+                </ul>
+
+                <h4 className="text-lg font-bold text-primary mt-6">Resolutions Adopted</h4>
+                <p className="text-muted-foreground text-sm">The <em>Sandton Declaration on African Women's Leadership</em> calling for 50/50 gender representation and stronger legal frameworks.</p>
+
+                <h4 className="text-lg font-bold text-primary mt-6">Side Events</h4>
+                <p className="text-muted-foreground text-sm">Exhibition of women-led enterprises, youth intergenerational dialogue, and skills workshops.</p>
+
+                <h4 className="text-lg font-bold text-primary mt-6">Notable Guests</h4>
+                <p className="text-muted-foreground text-sm">
+                  Her Excellency, Dr Mrs Joyce Banda (Vice President of Malawi, Special Guest of Honour/ Keynote Speaker), Madam Khadidja Hamdi (First Lady of Sahrawi Arab Democratic Republic), Dr Erieka Bernard (Founder and Head of Mission of the (AU) African Diaspora Forum), Hon Marlene Mungunda (Minister of Gender, Equality and Child Welfare Namibia), Madam Beatrice Wabudeya (Hon Minister For the Presidency, Uganda), Madam Patricia Kaliati (Hon Minister of Women Affairs &amp; Social Development, Malawi), Madam Pauline Taleen (former Deputy Governor Plateau State, Nigeria), representatives of the First Lady of Burkina Faso Madam Chantal Compaore, representative of the First Lady of Egypt Her Excellency Suzanne Mubarak, AU officials, members of the diplomatic core, UN Women representatives, and leading African women in business and politics from many nations in Africa.
+                </p>
+
+                <div className="bg-primary/5 p-6 rounded-2xl mt-8">
+                  <h4 className="text-primary font-bold">Impact</h4>
+                  <p className="text-sm text-muted-foreground mt-2">
+                    The 2009 conference strengthened PAWP's continental presence and laid the foundation for subsequent advocacy on electoral participation, peace mediation, and economic empowerment. It produced a network of women leaders who became partners in PAWP's election observation and democracy programmes.
+                  </p>
+                  
+                  <h4 className="text-primary font-bold mt-4">Legacy</h4>
+                  <p className="text-sm text-muted-foreground mt-2">
+                    The Sandton Conference marked PAWP's emergence as a key convener of African women's voices, positioning the organization for future high-level engagements on democracy, governance, and sustainable development.
+                  </p>
+                </div>
+              </div>
+
+              {/* 2009 Event Gallery */}
               <div className="mt-12">
-                <h4 className="font-display text-xl mb-4 text-primary">Event Gallery</h4>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  <div className="aspect-[4/3] bg-secondary rounded-xl animate-pulse flex items-center justify-center text-muted-foreground text-sm">Image Coming Soon</div>
-                  <div className="aspect-[4/3] bg-secondary rounded-xl animate-pulse flex items-center justify-center text-muted-foreground text-sm">Image Coming Soon</div>
-                  <div className="aspect-[4/3] bg-secondary rounded-xl animate-pulse flex items-center justify-center text-muted-foreground text-sm">Image Coming Soon</div>
-                  <div className="aspect-[4/3] bg-secondary rounded-xl animate-pulse flex items-center justify-center text-muted-foreground text-sm">Image Coming Soon</div>
+                <h4 className="font-display text-xl mb-4 text-primary">Event Picture</h4>
+                <div className="rounded-xl overflow-hidden shadow-sm">
+                  <img src={aw2009} alt="Pan African Women Conference 2009" className="w-full h-auto object-contain" loading="lazy" />
                 </div>
               </div>
             </div>
