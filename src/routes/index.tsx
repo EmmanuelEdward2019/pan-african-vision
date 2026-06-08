@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowRight, Heart, GraduationCap, Stethoscope, Vote, Building2, Globe } from "lucide-react";
+import { MediaScrollTicker } from "@/components/MediaScrollTicker";
 import slider1 from "@/assets/slider1.jpeg";
 import img12 from "@/assets/12.jpeg";
 import slider2 from "@/assets/slider2.jpeg";
@@ -10,6 +11,17 @@ import slider5 from "@/assets/slider 5.jpeg";
 import slider6 from "@/assets/slider 6.jpeg";
 import slider7 from "@/assets/slider 7.jpeg";
 import slider8 from "@/assets/slider 8.jpeg";
+import slide4 from "@/assets/4.jpeg";
+import slide7 from "@/assets/7.jpeg";
+import match5 from "@/assets/Match 5.jpeg";
+import match7 from "@/assets/Match 7.jpeg";
+import owerri1 from "@/assets/owerri1.jpeg";
+import oyo9 from "@/assets/Oyo 9.jpeg";
+import wk4 from "@/assets/Workshop4.jpeg";
+import wk5 from "@/assets/workshop5.jpeg";
+import wk7 from "@/assets/workshop7.jpeg";
+import wk8 from "@/assets/workshop8.jpeg";
+import wk18 from "@/assets/workshop18.jpeg";
 import education1 from "@/assets/education 1.jpg";
 import healthcare from "@/assets/healthcare.jpg";
 import continentalReach from "@/assets/Continental Reach.jpg";
@@ -76,6 +88,72 @@ const SLIDES = [
     eyebrow: "Continental Unity",
     title: "One People. One Vision.\nOne Goal.",
     text: "Uniting all 54 African nations and the Diaspora in a shared mission of peace and prosperity.",
+  },
+  {
+    image: slide4,
+    eyebrow: "Community Action",
+    title: "Driving Change\nAcross the Continent.",
+    text: "Our dedicated network of women mobilizing for social and political progress.",
+  },
+  {
+    image: slide7,
+    eyebrow: "Community Action",
+    title: "Empowering Local\nCommunities.",
+    text: "Engaging at the grassroots to ensure every woman's voice is heard.",
+  },
+  {
+    image: match5,
+    eyebrow: "Peace & Advocacy",
+    title: "Promoting Peaceful\nElections.",
+    text: "Marching for peace and observing elections to safeguard democracy across Africa.",
+  },
+  {
+    image: match7,
+    eyebrow: "Peace & Advocacy",
+    title: "Safeguarding\nDemocracy.",
+    text: "Ensuring peaceful electoral transitions through active observation.",
+  },
+  {
+    image: owerri1,
+    eyebrow: "Grassroots Sensitization",
+    title: "Mobilizing for\nthe Future.",
+    text: "Empowering women to take charge of their civic responsibilities.",
+  },
+  {
+    image: oyo9,
+    eyebrow: "Market Outreach",
+    title: "Taking the Message\nto the Streets.",
+    text: "Partnering with market women and local traders to drive civic participation.",
+  },
+  {
+    image: wk4,
+    eyebrow: "Capacity Building",
+    title: "Empowering Through\nWorkshops.",
+    text: "Training and skills development for women leaders.",
+  },
+  {
+    image: wk5,
+    eyebrow: "Grassroots Engagement",
+    title: "Community-Led\nInitiatives.",
+    text: "Facilitating dialogue and collaborative problem-solving.",
+  },
+  {
+    image: wk7,
+    eyebrow: "Education & Awareness",
+    title: "Knowledge is Power.",
+    text: "Equipping communities with the tools to advocate for their rights.",
+  },
+  {
+    image: wk8,
+    eyebrow: "Strategic Planning",
+    title: "Charting the Course\nfor Change.",
+    text: "Bringing stakeholders together to build actionable roadmaps.",
+  },
+  {
+    image: wk18,
+    eyebrow: "Networking & Growth",
+    title: "Building Strong\nAlliances.",
+    text: "Fostering solidarity and mutual support across regions.",
   },
 ];
 
@@ -271,6 +349,9 @@ function HomePage() {
               Learn about our missions <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
+        </div>
+        <div className="mt-20">
+          <MediaScrollTicker />
         </div>
       </section>
 

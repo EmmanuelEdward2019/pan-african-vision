@@ -3,6 +3,10 @@ import { OrgansSection } from "@/components/organs-section";
 import founder from "@/assets/profile founder.jpeg";
 import hero from "@/assets/slider3.jpeg";
 import profilePdf from "@/assets/PAN AFRICAN WOMON PROJECT PROFILE B-1.pdf";
+import slide4 from "@/assets/4.jpeg";
+import match7 from "@/assets/Match 7.jpeg";
+import wk5 from "@/assets/workshop5.jpeg";
+import wk7 from "@/assets/workshop7.jpeg";
 import { Download } from "lucide-react";
 
 export const Route = createFileRoute("/about")({
@@ -55,6 +59,12 @@ function AboutPage() {
             <p>
               From this study came a deep and unshakeable resolve: to tackle these challenges head-on, empower the African woman to live a normal and better life, and help alleviate poverty in Africa and the world.
             </p>
+            <div className="mt-10 grid grid-cols-2 gap-6">
+              <img src={slide4} className="rounded-2xl w-full h-64 object-cover shadow-sm" alt="Community Action" />
+              <img src={match7} className="rounded-2xl w-full h-64 object-cover shadow-sm" alt="Peace & Advocacy" />
+              <img src={wk5} className="rounded-2xl w-full h-64 object-cover shadow-sm" alt="Community-Led Initiatives" />
+              <img src={wk7} className="rounded-2xl w-full h-64 object-cover shadow-sm" alt="Education & Awareness" />
+            </div>
           </div>
         </div>
       </section>

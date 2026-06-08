@@ -131,6 +131,7 @@ import it21 from "@/assets/Itam 21.jpeg";
 import rep1 from "@/assets/REPORT PAWP 001_081831.pdf";
 import rep2 from "@/assets/SIERRA LEONE 2023 REPORT 1.pdf";
 import rep3 from "@/assets/REPORT PAWP LIBERIA 2023 PRESIDENTIAL ELECTION.pdf";
+import rep4 from "@/assets/AKWA IBOM REPORT 2023 PDF.pdf";
 
 import acc1 from "@/assets/MALAWI 2019 ACCREDITATI9N LETTER.pdf";
 import acc2 from "@/assets/Gambia Accreditation Letter(1).pdf";
@@ -168,6 +169,12 @@ const REPORTS = [
     description: "Official PAWP observation report for the Liberia 2023 Presidential Election.",
     file: rep3,
     filename: "REPORT_PAWP_LIBERIA_2023_PRESIDENTIAL_ELECTION.pdf",
+  },
+  {
+    title: "Akwa Ibom 2023 Report",
+    description: "Official PAWP observation report for the Akwa Ibom 2023 Election.",
+    file: rep4,
+    filename: "AKWA_IBOM_REPORT_2023.pdf",
   },
 ];
 

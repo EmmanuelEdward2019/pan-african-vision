@@ -19,7 +19,8 @@ const IMAGES = Object.entries(assetModules)
            !p.includes('pan african.png') &&
            !p.includes('slider1') &&
            !p.includes('democracy') &&
-           !p.includes('maternity center');
+           !p.includes('maternity center') &&
+           !p.includes('accreditation');
   })
   .map(([path, mod]: any) => mod.default);
 

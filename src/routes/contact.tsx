@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Mail, MapPin, Phone } from "lucide-react";
+import wk8 from "@/assets/workshop8.jpeg";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -14,8 +15,10 @@ export const Route = createFileRoute("/contact")({
 function ContactPage() {
   return (
     <>
-      <section className="pt-40 pb-16 bg-primary text-white">
-        <div className="container-pa">
+      <section className="relative pt-40 pb-32 bg-primary text-white overflow-hidden">
+        <img src={wk8} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" />
+        <div className="absolute inset-0 bg-gradient-to-b from-primary/60 via-primary/80 to-primary" />
+        <div className="container-pa relative">
           <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Get in Touch</div>
           <h1 className="mt-4 text-5xl md:text-7xl font-display leading-[1] max-w-3xl text-balance">
             Let's build Africa <span className="italic text-gold">together.</span>
