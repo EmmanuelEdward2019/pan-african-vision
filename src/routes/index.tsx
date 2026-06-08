@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowRight, Heart, GraduationCap, Stethoscope, Vote, Building2, Globe } from "lucide-react";
 import slider1 from "@/assets/slider1.jpeg";
+import img12 from "@/assets/12.jpeg";
 import slider2 from "@/assets/slider2.jpeg";
 import slider3 from "@/assets/slider3.jpeg";
 import slider4 from "@/assets/slider 4.jpeg";
@@ -226,8 +227,8 @@ function HomePage() {
       {/* OBSERVATION MISSION */}
       <section className="bg-secondary py-24 md:py-32">
         <div className="container-pa grid gap-12 lg:grid-cols-2 items-center">
-          <div className="relative overflow-hidden rounded-3xl group">
-            <img src={slider1} alt="Election Observation Mission" className="w-full h-[520px] object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" width={1600} height={1024} />
+          <div className="relative rounded-[2rem] overflow-hidden group">
+            <img src={img12} alt="Election Observation Mission" className="w-full h-[520px] object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" width={1600} height={1024} />
             <div className="absolute inset-0 bg-gradient-to-t from-primary/60 to-transparent mix-blend-multiply" />
             <div className="absolute bottom-6 left-6 right-6 p-6 bg-white/10 backdrop-blur-md rounded-2xl border border-white/20">
               <div className="flex items-center gap-4 text-white">

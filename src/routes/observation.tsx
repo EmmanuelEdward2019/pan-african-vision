@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import democracy from "@/assets/democracy.jpg";
+import obsHeader from "@/assets/observe.jpeg";
 import africaMap from "@/assets/Pan African.png";
 import { FileText, ShieldCheck, Vote, Download, PlayCircle } from "lucide-react";
 import { EventCard } from "@/components/EventCard";
@@ -129,6 +130,7 @@ import it21 from "@/assets/Itam 21.jpeg";
 
 import rep1 from "@/assets/REPORT PAWP 001_081831.pdf";
 import rep2 from "@/assets/SIERRA LEONE 2023 REPORT 1.pdf";
+import rep3 from "@/assets/REPORT PAWP LIBERIA 2023 PRESIDENTIAL ELECTION.pdf";
 
 import acc1 from "@/assets/MALAWI 2019 ACCREDITATI9N LETTER.pdf";
 import acc2 from "@/assets/Gambia Accreditation Letter(1).pdf";
@@ -142,7 +144,7 @@ export const Route = createFileRoute("/observation")({
     meta: [
       { title: "Observation Mission — Election Monitoring | PAWP" },
       { name: "description", content: "PAWP's continental election observation missions safeguarding free, fair and credible elections across Africa." },
-      { property: "og:image", content: democracy },
+      { property: "og:image", content: obsHeader },
     ],
   }),
   component: ObservationPage,
@@ -160,6 +162,12 @@ const REPORTS = [
     description: "Observation mission and activity report for Sierra Leone 2023.",
     file: rep2,
     filename: "SIERRA_LEONE_2023_REPORT.pdf",
+  },
+  {
+    title: "Liberia 2023 Presidential Election Report",
+    description: "Official PAWP observation report for the Liberia 2023 Presidential Election.",
+    file: rep3,
+    filename: "REPORT_PAWP_LIBERIA_2023_PRESIDENTIAL_ELECTION.pdf",
   },
 ];
 
@@ -224,7 +232,7 @@ const VIDEOS: { title: string; subtitle?: string; videoId?: string; videoSrc?: s
     videoId: "GaUK7tobicQ"
   },
   {
-    title: "In the news: Arise News - Abia: PAWP reacts on the election of Sierra Leone",
+    title: "In the news: Arise News - PAWP reacts on the election of Sierra Leone",
     videoSrc: ariseVideo
   },
   {
@@ -382,8 +390,8 @@ const OBSERVATION_EVENTS_DATA = [
 function ObservationPage() {
   return (
     <>
-      <section className="relative pt-40 pb-24 text-white overflow-hidden">
-        <img src={democracy} alt="" className="absolute inset-0 h-full w-full object-cover" />
+      <section className="relative pt-40 pb-32 text-white overflow-hidden">
+        <img src={obsHeader} alt="" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-b from-primary/70 to-primary" />
         <div className="container-pa relative">
           <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Observation Mission</div>

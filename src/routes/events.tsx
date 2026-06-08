@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import democracy from "@/assets/democracy.jpg";
+import eventHeader from "@/assets/Event Header.jpeg";
 import { EventCarousel } from "@/components/event-carousel";
 import { EventCard } from "@/components/EventCard";
 import { Download, ChevronDown, ChevronUp, MapPin, Calendar, Image as ImageIcon } from "lucide-react";
@@ -53,7 +54,7 @@ export const Route = createFileRoute("/events")({
     meta: [
       { title: "Current Events — The Voice of Democracy | PAWP" },
       { name: "description", content: "Join 'The Voice of Democracy' — PAWP's flagship civic engagement event championing women's voices in African democracy." },
-      { property: "og:image", content: democracy },
+      { property: "og:image", content: eventHeader },
     ],
   }),
   component: EventsPage,
@@ -184,34 +185,56 @@ const EVENTS_DATA = [
     theme: "African Women: Repositioning for Leadership, Peace and Development",
     preview: "A landmark gathering of African women leaders, policymakers, civil society actors, and development partners.",
     content: (
-      <>
-        <p>
-          The <em>Pan African Women Conference 2009</em> was convened by Pan African Women Projects at the Sandton Convention Centre, Johannesburg, as a landmark gathering of African women leaders, policymakers, civil society actors, and development partners.
-        </p>
-        <div className="grid md:grid-cols-2 gap-8 mt-6">
-          <div>
-            <h4 className="text-lg font-bold text-primary">Objectives</h4>
-            <ul className="list-disc pl-5 text-muted-foreground text-sm space-y-1">
-              <li>Advance women's political participation</li>
-              <li>Leadership in governance and peacebuilding</li>
-              <li>Address key challenges: poverty, HIV/AIDS, conflict</li>
-              <li>Build a continental network for advocacy</li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="text-lg font-bold text-primary">Key Highlights</h4>
-            <ul className="list-disc pl-5 text-muted-foreground text-sm space-y-1">
-              <li><strong>Attendance:</strong> Over 800 delegates including ministers, traditional leaders, and entrepreneurs.</li>
-              <li><strong>Panels:</strong> Discussions on elected office, peace, trade.</li>
-              <li><strong>Presentation:</strong> 1st Blueprint of PAN AFRICAN WOMEN TRUST FUND AND BANK.</li>
-            </ul>
-          </div>
-        </div>
-        <div className="bg-primary/5 p-6 rounded-2xl mt-8">
-          <h4 className="text-primary font-bold">Notable Guests & Impact</h4>
-          <p className="text-sm text-muted-foreground mt-2">
-            Notable attendees included Her Excellency Dr Mrs Joyce Banda, Madam Khadidja Hamdi, and representatives from UN Women. The conference laid the foundation for subsequent advocacy on electoral participation and peace mediation.
+      <div className="space-y-8">
+        <div>
+          <h4 className="text-xl font-display text-primary mb-3">Background</h4>
+          <p>
+            The <em>Pan African Women Conference 2009</em> was convened by Pan African Women Projects at the Sandton Convention Centre, Johannesburg, as a landmark gathering of African women leaders, policymakers, civil society actors, and development partners.
           </p>
+        </div>
+
+        <div>
+          <h4 className="text-xl font-display text-primary mb-3">Objectives</h4>
+          <p className="mb-2 font-medium">Unite African women from the 54 nations and the diaspora to set a common agenda for gender equality:</p>
+          <ul className="list-disc pl-5 space-y-1">
+            <li>Advance women’s political participation</li>
+            <li>Leadership in governance and peacebuilding</li>
+            <li>Address key challenges affecting women: poverty, HIV/AIDS, conflict, and economic exclusion</li>
+            <li>Build a continental network for advocacy, mentorship, and resource mobilization</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 className="text-xl font-display text-primary mb-3">Key Highlights</h4>
+          <ul className="list-disc pl-5 space-y-2">
+            <li><strong>Attendance:</strong> Over 800 delegates including ministers, parliamentarians, traditional leaders, entrepreneurs, and grassroots organizers from across Africa and the diaspora.</li>
+            <li><strong>High-Level Panels:</strong> Discussions on women in elected office, peace and security, trade, and health.</li>
+            <li><strong>Presentation:</strong> 1ST blueprint of PAN AFRICAN WOMEN TRUST FUND AND BANK.</li>
+            <li><strong>Resolutions Adopted:</strong> The <em>Sandton Declaration on African Women’s Leadership</em> calling for 50/50 gender representation and stronger legal frameworks.</li>
+            <li><strong>Side Events:</strong> Exhibition of women-led enterprises, youth intergenerational dialogue, and skills workshops.</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 className="text-xl font-display text-primary mb-3">Notable Guests</h4>
+          <p className="leading-relaxed">
+            Her Excellency, Dr Mrs Joyce Banda (Vice President of Malawi, Special Guest of Honour/Keynote Speaker); Madam Khadidja Hamdi (First Lady of Sahrawi Arab Democratic Republic); Dr Erieka Bernard (Founder and Head of Mission of the AU African Diaspora Forum); Hon Marlene Mungunda (Minister of Gender, Equality and Child Welfare Namibia); Madam Beatrice Wabudeya (Hon Minister For the Presidency, Uganda); Madam Patricia Kaliati (Hon Minister of Women Affairs & Social Development, Malawi); Madam Pauline Taleen (former Deputy Governor Plateau State, Nigeria); representatives of the First Lady of Burkina Faso Madam Chantal Compaore; representative of the First Lady of Egypt Her Excellency Suzanne Mubarak; AU officials, members of the diplomatic core, UN Women representatives, and leading African women in business and politics from many nations in Africa.
+          </p>
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-6 mt-4">
+          <div className="p-6 bg-primary/5 rounded-2xl border border-primary/10">
+            <h4 className="text-lg font-display text-primary mb-2">Impact</h4>
+            <p className="text-sm">
+              The 2009 conference strengthened PAWP’s continental presence and laid the foundation for subsequent advocacy on electoral participation, peace mediation, and economic empowerment. It produced a network of women leaders who became partners in PAWP’s election observation and democracy programmes.
+            </p>
+          </div>
+          <div className="p-6 bg-secondary/30 rounded-2xl border border-border">
+            <h4 className="text-lg font-display text-primary mb-2">Legacy</h4>
+            <p className="text-sm">
+              The Sandton Conference marked PAWP’s emergence as a key convener of African women’s voices, positioning the organization for future high-level engagements on democracy, governance, and sustainable development.
+            </p>
+          </div>
         </div>
 
         <div className="mt-12">
@@ -229,7 +252,7 @@ const EVENTS_DATA = [
             </div>
           </div>
         </div>
-      </>
+      </div>
     ),
   },
 ];
@@ -241,7 +264,7 @@ function EventsPage() {
   return (
     <>
       <section className="relative pt-40 pb-32 text-white overflow-hidden">
-        <img src={democracy} alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <img src={eventHeader} alt="" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-b from-primary/70 via-primary/60 to-primary" />
         <div className="container-pa relative">
           <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Upcoming Event</div>
