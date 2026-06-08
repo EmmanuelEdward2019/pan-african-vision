@@ -42,6 +42,12 @@ export const Route = createFileRoute("/")({
 
 const SLIDES = [
   {
+    image: wk7,
+    eyebrow: "Education & Awareness",
+    title: "Knowledge is Power.",
+    text: "Equipping communities with the tools to advocate for their rights.",
+  },
+  {
     image: slide4,
     eyebrow: "Community Action",
     title: "Driving Change\nAcross the Continent.",
@@ -138,12 +144,6 @@ const SLIDES = [
     text: "Uniting all 54 African nations and the Diaspora in a shared mission of peace and prosperity.",
   },
   {
-    image: wk7,
-    eyebrow: "Education & Awareness",
-    title: "Knowledge is Power.",
-    text: "Equipping communities with the tools to advocate for their rights.",
-  },
-  {
     image: wk8,
     eyebrow: "Strategic Planning",
     title: "Charting the Course\nfor Change.",
@@ -190,20 +190,16 @@ function HomePage() {
 
         <div className="relative z-10 container-pa flex min-h-[100svh] flex-col justify-end pb-24 pt-32">
           <div key={slide} className="reveal max-w-4xl text-white">
-            <div className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-white/5 backdrop-blur px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-gold">
-              <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-              {current.eyebrow}
-            </div>
             <h1 className="mt-6 text-4xl md:text-5xl lg:text-6xl font-display leading-[0.95] text-balance whitespace-pre-line">
               {current.title}
             </h1>
-            <p className="mt-6 max-w-2xl text-lg md:text-xl text-white/85 text-pretty">{current.text}</p>
+            <p className="mt-6 max-w-2xl text-lg md:text-xl text-white/85 text-pretty hidden md:block">{current.text}</p>
             <div className="mt-10 flex flex-wrap items-center gap-4">
               <Link to="/about" className="group inline-flex items-center gap-2 rounded-full bg-gold px-7 py-3.5 text-sm font-semibold text-gold-foreground hover:bg-white transition-colors">
                 Discover Our Mission
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
-              <Link to="/projects" className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/5 backdrop-blur px-7 py-3.5 text-sm font-semibold text-white hover:bg-white/15">
+              <Link to="/projects" className="hidden md:inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/5 backdrop-blur px-7 py-3.5 text-sm font-semibold text-white hover:bg-white/15">
                 View Current Projects
               </Link>
             </div>
