@@ -20,7 +20,7 @@ const nav = [
   { label: "Observation Mission", to: "/observation" },
   { label: "Gallery", to: "/gallery" },
   { label: "Blog", to: "/blog" },
-  { label: "Downloads", to: "/downloads" },
+
   { label: "Contact", to: "/contact" },
 ];
 

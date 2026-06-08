@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import democracy from "@/assets/democracy.jpg";
 import { EventCarousel } from "@/components/event-carousel";
+import { EventCard } from "@/components/EventCard";
 import { Download, ChevronDown, ChevronUp, MapPin, Calendar, Image as ImageIcon } from "lucide-react";
 
 import pawaProgramPdf from "@/assets/PAWA LIBERIA AWARD PROGRAMME PAGINATION 2.pdf";
@@ -46,96 +47,6 @@ import aw2012_17 from "@/assets/Awards17.jpeg";
 // 2009 Images
 import aw2009 from "@/assets/Pan African Women Conference 2009.jpeg";
 
-// Workshop Images (Malawi)
-import wk1 from "@/assets/workshop1.jpeg";
-import wk2 from "@/assets/workshop2.jpeg";
-import wk3 from "@/assets/Workshop3.jpeg";
-import wk4 from "@/assets/Workshop4.jpeg";
-import wk5 from "@/assets/workshop5.jpeg";
-import wk6 from "@/assets/workshop6.jpeg";
-import wk7 from "@/assets/workshop7.jpeg";
-import wk8 from "@/assets/workshop8.jpeg";
-import wk9 from "@/assets/workshop9.jpeg";
-import wk10 from "@/assets/WORKSHOP10.jpeg";
-import wk11 from "@/assets/workshop11.jpeg";
-import wk12 from "@/assets/workshop12.jpeg";
-import wk14 from "@/assets/workshop14.jpeg";
-import wk15 from "@/assets/workshop15.jpeg";
-import wk16 from "@/assets/workshop16.jpeg";
-import wk17 from "@/assets/workshop17.jpeg";
-import wk18 from "@/assets/workshop18.jpeg";
-
-// Election Day Images (Malawi)
-import ed1 from "@/assets/election day1.jpeg";
-import ed2 from "@/assets/election day2.jpeg";
-import ed3 from "@/assets/election day 3.jpeg";
-import ed4 from "@/assets/election day 4.jpeg";
-import ed5 from "@/assets/election day 5.jpeg";
-import ed6 from "@/assets/election day6.jpeg";
-import ed7 from "@/assets/election day7.jpeg";
-import ed8 from "@/assets/election day8.jpeg";
-import ed9 from "@/assets/election day9.jpeg";
-import ed10 from "@/assets/election day10.jpeg";
-import ed11 from "@/assets/election day11.jpeg";
-import ed12 from "@/assets/election day12.jpeg";
-import ed13 from "@/assets/election day13.jpeg";
-import ed14 from "@/assets/election day14.jpeg";
-import ed15 from "@/assets/election day15.jpeg";
-import ed16 from "@/assets/election day16.jpeg";
-
-// Owerri Sensitization Drive Images
-import ow1 from "@/assets/owerri1.jpeg";
-import ow2 from "@/assets/owerri 2.jpeg";
-import ow3 from "@/assets/owerri3.jpeg";
-import ow4 from "@/assets/owerri 4.jpeg";
-import ow5 from "@/assets/owerri5.jpeg";
-import ow6 from "@/assets/owerri6.jpeg";
-import ow7 from "@/assets/owerri7.jpeg";
-import ow8 from "@/assets/owerri8.jpeg";
-import ow9 from "@/assets/owerri9.jpeg";
-import ow10 from "@/assets/owerri10.jpeg";
-import ow11 from "@/assets/owerri11.jpeg";
-import ow12 from "@/assets/owerri12.jpeg";
-import ow13 from "@/assets/owerri13.jpeg";
-import ow14 from "@/assets/owerri14.jpeg";
-
-// Shagari Sensitization Images
-import sh1 from "@/assets/shagari 1.jpeg";
-import sh2 from "@/assets/shagari 2.jpeg";
-import sh3 from "@/assets/shagari 3.jpeg";
-import sh4 from "@/assets/shagari 4.jpeg";
-import sh5 from "@/assets/shagari 5.jpeg";
-import sh6 from "@/assets/shagari 6.jpeg";
-import sh7 from "@/assets/shagari 7.jpeg";
-import sh8 from "@/assets/shagari 8.jpeg";
-import sh9 from "@/assets/shagari 9.jpeg";
-import sh10 from "@/assets/shagari 10.jpeg";
-import sh12 from "@/assets/shagari 12.jpeg";
-import sh14 from "@/assets/shagari 14.jpeg";
-import sh15 from "@/assets/shagari 15.jpeg";
-
-// Itam PVC Drive Images
-import it1 from "@/assets/Itam 1.jpeg";
-import it2 from "@/assets/Itam 2.jpeg";
-import it3 from "@/assets/Itam 3.jpeg";
-import it4 from "@/assets/Itam 4.jpeg";
-import it5 from "@/assets/Itam 5.jpeg";
-import it6 from "@/assets/Itam 6.jpeg";
-import it7 from "@/assets/Itam 7.jpeg";
-import it8 from "@/assets/Itam 8.jpeg";
-import it9 from "@/assets/Itam 9.jpeg";
-import it10 from "@/assets/Itam 10.jpeg";
-import it11 from "@/assets/Itam 11.jpeg";
-import it12 from "@/assets/Itam 12.jpeg";
-import it13 from "@/assets/Itam 13.jpeg";
-import it14 from "@/assets/Itam 14.jpeg";
-import it15 from "@/assets/Itam 15.jpeg";
-import it16 from "@/assets/Itam 16.jpeg";
-import it17 from "@/assets/Itam 17.jpeg";
-import it18 from "@/assets/Itam 18.jpeg";
-import it19 from "@/assets/Itam 19.jpeg";
-import it20 from "@/assets/Itam 20.jpeg";
-import it21 from "@/assets/Itam 21.jpeg";
 
 export const Route = createFileRoute("/events")({
   head: () => ({
@@ -164,106 +75,11 @@ function useCountdown(target: Date) {
 }
 
 const EVENTS_DATA = [
-  {
-    id: "malawi-workshop",
-    title: "Sensitization Workshop in Lilongwe, Malawi",
-    date: "",
-    location: "Lilongwe, Malawi",
-    theme: "Providing a credible Malawi General Election",
-    preview: "Pan African Women Projects sensitization workshop in Malawi in collaboration with the Malawi Electoral Commission.",
-    content: (
-      <>
-        <p>
-          The Pan African Women Projects convened a crucial sensitization workshop in Lilongwe, Malawi, working in direct collaboration with the Malawi Electoral Commission.
-        </p>
-        <p>
-          This event was dedicated to ensuring a highly credible, inclusive, and transparent Malawi General Election. By educating and empowering local women leaders, civic educators, and community members, the workshop aimed to foster peaceful electoral participation and robust democratic governance across the nation.
-        </p>
-      </>
-    ),
-    gallery: [wk1, wk2, wk3, wk4, wk5, wk6, wk7, wk8, wk9, wk10, wk11, wk12, wk14, wk15, wk16, wk17, wk18],
-  },
-  {
-    id: "malawi-election-day",
-    title: "Election Day during Malawi General Elections",
-    date: "",
-    location: "Malawi",
-    theme: "Monitoring and Observing the General Election",
-    preview: "A follow-up to the sensitization workshop: Pan African Women Projects on the ground during the Malawi General Elections.",
-    content: (
-      <>
-        <p>
-          Following our successful sensitization workshop, the Pan African Women Projects team remained on the ground across Malawi to observe and monitor the General Elections.
-        </p>
-        <p>
-          Our presence helped ensure transparency, maintain peace, and support women voters exercising their democratic rights. These election day photos capture the dedication and civic participation of the Malawian people, as well as the active role of PAWP observers in safeguarding the electoral process.
-        </p>
-      </>
-    ),
-    gallery: [ed1, ed2, ed3, ed4, ed5, ed6, ed7, ed8, ed9, ed10, ed11, ed12, ed13, ed14, ed15, ed16],
-  },
-  {
-    id: "owerri-sensitization",
-    title: "Sensitization Drive at World Bank Market, Owerri",
-    date: "Before 2023 Election",
-    location: "World Bank Market, Owerri, Imo State, Nigeria",
-    theme: "Voter Education & PVC Drive",
-    preview: "Pan African Women Projects driving voter education and PVC collection ahead of the 2023 Nigerian General Elections.",
-    content: (
-      <>
-        <p>
-          As part of our commitment to inclusive and active democratic participation, the Pan African Women Projects organized a massive sensitization drive at the World Bank Market in Owerri, Imo State, Nigeria.
-        </p>
-        <p>
-          The focus of this drive was robust Voter Education and accelerating Permanent Voter Card (PVC) collection among women and youths ahead of the 2023 Nigerian General Elections. By engaging directly with traders and community members, we emphasized the power of their vote and equipped them with the necessary information to participate securely and peacefully in the electoral process.
-        </p>
-      </>
-    ),
-    gallery: [ow1, ow2, ow3, ow4, ow5, ow6, ow7, ow8, ow9, ow10, ow11, ow12, ow13, ow14],
-  },
-  {
-    id: "shagari-sensitization",
-    title: "Women Tasked On Active Participation In Election, PVC Collection",
-    date: "Preparation for Nigeria 2023 Election",
-    location: "Shehu Shagari Market, Sokoto State, Nigeria",
-    theme: "Active Participation and PVC Collection",
-    preview: "A sensitization programme at Shehu Shagari Market in collaboration with the INEC gender department.",
-    content: (
-      <>
-        <p>
-          In preparation for the Nigeria 2023 General Elections, Pan African Women Projects organized a comprehensive sensitization programme at the Shehu Shagari Market in Sokoto State.
-        </p>
-        <p>
-          Working in direct collaboration with the INEC gender department, the campaign was specifically designed to task women and youths with active political participation. The initiative strongly emphasized the vital importance of collecting their Permanent Voter Cards (PVCs) and exercising their fundamental democratic rights to vote and be heard.
-        </p>
-        <div className="mt-8 flex">
-          <a href="https://leadership.ng/women-tasked-on-active-participation-in-election-pvc-collection/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-primary/10 text-primary px-6 py-2.5 font-semibold hover:bg-primary/20 transition-colors">
-            Read Newspaper Coverage
-          </a>
-        </div>
-      </>
-    ),
-    gallery: [sh1, sh2, sh3, sh4, sh5, sh6, sh7, sh8, sh9, sh10, sh12, sh14, sh15],
-  },
-  {
-    id: "itam-pvc-drive",
-    title: "PVC Drive Exercise in Itam Market",
-    date: "Before 2023 Election",
-    location: "Itam Market, Uyo, Akwa Ibom State, Nigeria",
-    theme: "Voter Education and PVC Collection",
-    preview: "A massive PVC collection and voter education drive hosted by Pan African Women Projects at Itam Market, Uyo.",
-    content: (
-      <>
-        <p>
-          In a continued push to ensure robust democratic participation, Pan African Women Projects conducted a massive PVC drive exercise at Itam Market in Uyo, Akwa Ibom State.
-        </p>
-        <p>
-          This event focused heavily on voter education, ensuring that women and youth in the commercial hub understand the vital importance of collecting their Permanent Voter Cards and exercising their civic duty in the Nigerian General Elections. The engagement at the grassroots level was instrumental in driving up voter registration and collection metrics in the region.
-        </p>
-      </>
-    ),
-    gallery: [it1, it2, it3, it4, it5, it6, it7, it8, it9, it10, it11, it12, it13, it14, it15, it16, it17, it18, it19, it20, it21],
-  },
+
+
+
+
+
   {
     id: "liberia-2024",
     title: "African Youths Development Entertainment Awards Night 2024",
@@ -418,81 +234,6 @@ const EVENTS_DATA = [
   },
 ];
 
-function EventCard({ event, index }: { event: any; index: number }) {
-  const [expanded, setExpanded] = useState(index === 0);
-
-  return (
-    <div className={`bg-card rounded-3xl border ${expanded ? 'border-primary/20 shadow-lg' : 'border-border shadow-sm'} overflow-hidden transition-all duration-300`}>
-      <div 
-        className="p-6 md:p-8 lg:p-10 cursor-pointer flex flex-col md:flex-row md:items-start justify-between gap-6 hover:bg-secondary/30 transition-colors"
-        onClick={() => setExpanded(!expanded)}
-      >
-        <div className="flex-1">
-          {(event.date || event.location) && (
-            <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-gold uppercase tracking-wider mb-3">
-              {event.date && <span className="flex items-center gap-1.5"><Calendar className="h-4 w-4" /> {event.date}</span>}
-              {event.location && <span className="flex items-center gap-1.5"><MapPin className="h-4 w-4" /> {event.location}</span>}
-            </div>
-          )}
-          <h3 className="text-2xl md:text-4xl font-display text-primary">{event.title}</h3>
-          {event.theme && <p className="text-lg font-medium text-muted-foreground italic mt-2">"{event.theme}"</p>}
-          {!expanded && <p className="mt-4 text-muted-foreground">{event.preview}</p>}
-        </div>
-        
-        <button 
-          className={`flex-shrink-0 flex items-center justify-center w-12 h-12 rounded-full transition-colors ${expanded ? 'bg-primary text-primary-foreground' : 'bg-primary/5 hover:bg-primary/10 text-primary'}`}
-          aria-label={expanded ? "Collapse Details" : "Expand Details"}
-        >
-          {expanded ? <ChevronUp className="h-6 w-6" /> : <ChevronDown className="h-6 w-6" />}
-        </button>
-      </div>
-
-      <div className={`transition-all duration-500 ease-in-out overflow-hidden ${expanded ? "max-h-[15000px] opacity-100" : "max-h-0 opacity-0"}`}>
-        <div className="p-6 md:p-8 lg:p-10 bg-secondary/20 border-t border-border">
-          <div className="prose prose-lg prose-p:text-muted-foreground max-w-none">
-            {event.content}
-          </div>
-
-          {event.download && (
-            <div className="mt-8 flex">
-              <a href={event.download} download className="inline-flex items-center gap-2 rounded-full bg-gold px-8 py-3.5 font-semibold text-gold-foreground hover:bg-gold/90 transition-colors shadow-sm">
-                <Download className="h-5 w-5" />
-                Download Program
-              </a>
-            </div>
-          )}
-
-          {event.awardees && (
-            <div className="mt-12 pt-8 border-t border-border">
-              <h4 className="font-display text-2xl mb-6 text-primary">Meet the Awardees</h4>
-              <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-                {event.awardees.map((img: string, i: number) => (
-                  <div key={i} className="rounded-2xl overflow-hidden shadow-sm bg-white flex items-center justify-center border border-border/50 p-4">
-                    <img src={img} alt="Awardee" className="w-full h-auto object-contain hover:scale-105 transition-transform duration-300" loading="lazy" />
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {event.gallery && event.gallery.length > 0 && (
-            <div className="mt-12">
-              <h4 className="font-display text-2xl mb-6 text-primary">Event Gallery</h4>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                {event.gallery.map((img: string, i: number) => (
-                  <div key={i} className="rounded-xl overflow-hidden shadow-sm bg-black/5 group cursor-pointer aspect-square relative">
-                    <img src={img} alt={`Gallery ${i}`} className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" loading="lazy" />
-                    <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/20 transition-colors duration-300" />
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function EventsPage() {
   const target = new Date("2026-09-15T09:00:00Z");
