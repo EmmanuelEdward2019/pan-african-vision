@@ -83,6 +83,60 @@ import ed14 from "@/assets/election day14.jpeg";
 import ed15 from "@/assets/election day15.jpeg";
 import ed16 from "@/assets/election day16.jpeg";
 
+// Owerri Sensitization Drive Images
+import ow1 from "@/assets/owerri1.jpeg";
+import ow2 from "@/assets/owerri 2.jpeg";
+import ow3 from "@/assets/owerri3.jpeg";
+import ow4 from "@/assets/owerri 4.jpeg";
+import ow5 from "@/assets/owerri5.jpeg";
+import ow6 from "@/assets/owerri6.jpeg";
+import ow7 from "@/assets/owerri7.jpeg";
+import ow8 from "@/assets/owerri8.jpeg";
+import ow9 from "@/assets/owerri9.jpeg";
+import ow10 from "@/assets/owerri10.jpeg";
+import ow11 from "@/assets/owerri11.jpeg";
+import ow12 from "@/assets/owerri12.jpeg";
+import ow13 from "@/assets/owerri13.jpeg";
+import ow14 from "@/assets/owerri14.jpeg";
+
+// Shagari Sensitization Images
+import sh1 from "@/assets/shagari 1.jpeg";
+import sh2 from "@/assets/shagari 2.jpeg";
+import sh3 from "@/assets/shagari 3.jpeg";
+import sh4 from "@/assets/shagari 4.jpeg";
+import sh5 from "@/assets/shagari 5.jpeg";
+import sh6 from "@/assets/shagari 6.jpeg";
+import sh7 from "@/assets/shagari 7.jpeg";
+import sh8 from "@/assets/shagari 8.jpeg";
+import sh9 from "@/assets/shagari 9.jpeg";
+import sh10 from "@/assets/shagari 10.jpeg";
+import sh12 from "@/assets/shagari 12.jpeg";
+import sh14 from "@/assets/shagari 14.jpeg";
+import sh15 from "@/assets/shagari 15.jpeg";
+
+// Itam PVC Drive Images
+import it1 from "@/assets/Itam 1.jpeg";
+import it2 from "@/assets/Itam 2.jpeg";
+import it3 from "@/assets/Itam 3.jpeg";
+import it4 from "@/assets/Itam 4.jpeg";
+import it5 from "@/assets/Itam 5.jpeg";
+import it6 from "@/assets/Itam 6.jpeg";
+import it7 from "@/assets/Itam 7.jpeg";
+import it8 from "@/assets/Itam 8.jpeg";
+import it9 from "@/assets/Itam 9.jpeg";
+import it10 from "@/assets/Itam 10.jpeg";
+import it11 from "@/assets/Itam 11.jpeg";
+import it12 from "@/assets/Itam 12.jpeg";
+import it13 from "@/assets/Itam 13.jpeg";
+import it14 from "@/assets/Itam 14.jpeg";
+import it15 from "@/assets/Itam 15.jpeg";
+import it16 from "@/assets/Itam 16.jpeg";
+import it17 from "@/assets/Itam 17.jpeg";
+import it18 from "@/assets/Itam 18.jpeg";
+import it19 from "@/assets/Itam 19.jpeg";
+import it20 from "@/assets/Itam 20.jpeg";
+import it21 from "@/assets/Itam 21.jpeg";
+
 export const Route = createFileRoute("/events")({
   head: () => ({
     meta: [
@@ -147,6 +201,68 @@ const EVENTS_DATA = [
       </>
     ),
     gallery: [ed1, ed2, ed3, ed4, ed5, ed6, ed7, ed8, ed9, ed10, ed11, ed12, ed13, ed14, ed15, ed16],
+  },
+  {
+    id: "owerri-sensitization",
+    title: "Sensitization Drive at World Bank Market, Owerri",
+    date: "Before 2023 Election",
+    location: "World Bank Market, Owerri, Imo State, Nigeria",
+    theme: "Voter Education & PVC Drive",
+    preview: "Pan African Women Projects driving voter education and PVC collection ahead of the 2023 Nigerian General Elections.",
+    content: (
+      <>
+        <p>
+          As part of our commitment to inclusive and active democratic participation, the Pan African Women Projects organized a massive sensitization drive at the World Bank Market in Owerri, Imo State, Nigeria.
+        </p>
+        <p>
+          The focus of this drive was robust Voter Education and accelerating Permanent Voter Card (PVC) collection among women and youths ahead of the 2023 Nigerian General Elections. By engaging directly with traders and community members, we emphasized the power of their vote and equipped them with the necessary information to participate securely and peacefully in the electoral process.
+        </p>
+      </>
+    ),
+    gallery: [ow1, ow2, ow3, ow4, ow5, ow6, ow7, ow8, ow9, ow10, ow11, ow12, ow13, ow14],
+  },
+  {
+    id: "shagari-sensitization",
+    title: "Women Tasked On Active Participation In Election, PVC Collection",
+    date: "Preparation for Nigeria 2023 Election",
+    location: "Shehu Shagari Market, Sokoto State, Nigeria",
+    theme: "Active Participation and PVC Collection",
+    preview: "A sensitization programme at Shehu Shagari Market in collaboration with the INEC gender department.",
+    content: (
+      <>
+        <p>
+          In preparation for the Nigeria 2023 General Elections, Pan African Women Projects organized a comprehensive sensitization programme at the Shehu Shagari Market in Sokoto State.
+        </p>
+        <p>
+          Working in direct collaboration with the INEC gender department, the campaign was specifically designed to task women and youths with active political participation. The initiative strongly emphasized the vital importance of collecting their Permanent Voter Cards (PVCs) and exercising their fundamental democratic rights to vote and be heard.
+        </p>
+        <div className="mt-8 flex">
+          <a href="https://leadership.ng/women-tasked-on-active-participation-in-election-pvc-collection/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-primary/10 text-primary px-6 py-2.5 font-semibold hover:bg-primary/20 transition-colors">
+            Read Newspaper Coverage
+          </a>
+        </div>
+      </>
+    ),
+    gallery: [sh1, sh2, sh3, sh4, sh5, sh6, sh7, sh8, sh9, sh10, sh12, sh14, sh15],
+  },
+  {
+    id: "itam-pvc-drive",
+    title: "PVC Drive Exercise in Itam Market",
+    date: "Before 2023 Election",
+    location: "Itam Market, Uyo, Akwa Ibom State, Nigeria",
+    theme: "Voter Education and PVC Collection",
+    preview: "A massive PVC collection and voter education drive hosted by Pan African Women Projects at Itam Market, Uyo.",
+    content: (
+      <>
+        <p>
+          In a continued push to ensure robust democratic participation, Pan African Women Projects conducted a massive PVC drive exercise at Itam Market in Uyo, Akwa Ibom State.
+        </p>
+        <p>
+          This event focused heavily on voter education, ensuring that women and youth in the commercial hub understand the vital importance of collecting their Permanent Voter Cards and exercising their civic duty in the Nigerian General Elections. The engagement at the grassroots level was instrumental in driving up voter registration and collection metrics in the region.
+        </p>
+      </>
+    ),
+    gallery: [it1, it2, it3, it4, it5, it6, it7, it8, it9, it10, it11, it12, it13, it14, it15, it16, it17, it18, it19, it20, it21],
   },
   {
     id: "liberia-2024",
@@ -282,12 +398,14 @@ const EVENTS_DATA = [
           </p>
         </div>
 
-        {/* Custom Gallery for 2009 Event */}
         <div className="mt-12">
           <h4 className="font-display text-xl mb-4 text-primary">Event Pictures</h4>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="rounded-xl overflow-hidden shadow-sm flex items-center justify-center bg-black/5">
-              <img src={aw2009} alt="Pan African Women Conference 2009" className="w-full h-auto object-contain" loading="lazy" />
+            <div className="rounded-xl overflow-hidden shadow-sm flex flex-col bg-black/5">
+              <img src={aw2009} alt="Pan African Women Conference 2009" className="w-full h-auto object-contain flex-grow" loading="lazy" />
+              <div className="p-3 bg-secondary/80 text-center border-t border-border">
+                <p className="text-xs font-medium text-muted-foreground">Photo with Speakers and VIPs at PAN AFRICAN WOMEN CONFERENCE 2009, Sandton, South Africa.</p>
+              </div>
             </div>
             <div className="rounded-xl overflow-hidden shadow-sm border-2 border-dashed border-border flex flex-col gap-3 items-center justify-center p-8 text-center bg-primary/5 min-h-[300px]">
               <ImageIcon className="h-8 w-8 text-muted-foreground/50" />
