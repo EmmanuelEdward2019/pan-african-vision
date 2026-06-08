@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import democracy from "@/assets/democracy.jpg";
 import africaMap from "@/assets/Pan African.png";
-import { FileText, ShieldCheck, Vote, Download } from "lucide-react";
+import { FileText, ShieldCheck, Vote, Download, PlayCircle } from "lucide-react";
 
 import rep1 from "@/assets/REPORT PAWP 001_081831.pdf";
 import rep2 from "@/assets/SIERRA LEONE 2023 REPORT 1.pdf";
@@ -78,6 +78,21 @@ const ACCREDITATIONS = [
   },
 ];
 
+const VIDEOS = [
+  {
+    title: "PAWP Takes Campaign On PVC Collection To Nassarawa",
+    videoId: "GdtYTcQ2NUc"
+  },
+  {
+    title: "Pan African Women Project, PWAP carried out a PVC collection sensitisation drive in the Federal Capital Territory, Abuja",
+    videoId: "MOy0zAsHiZg"
+  },
+  {
+    title: "NGO, INEC Emback On PVC Collection Sensitisation in Owerri",
+    videoId: "mcc8NLjnCNk"
+  }
+];
+
 function ObservationPage() {
   return (
     <>
@@ -130,6 +145,43 @@ function ObservationPage() {
           </div>
           <div className="lg:col-span-8 flex flex-col gap-12">
             <img src={africaMap} alt="Africa Flags Map" className="w-full h-auto rounded-2xl shadow-2xl border border-white/10" />
+          </div>
+        </div>
+      </section>
+
+      {/* Video Coverage Section */}
+      <section className="py-24 bg-white">
+        <div className="container-pa max-w-6xl">
+          <div className="mb-16 text-center">
+            <h2 className="text-4xl font-display text-primary flex items-center justify-center gap-3">
+              <PlayCircle className="h-10 w-10 text-gold" />
+              Media Coverage
+            </h2>
+            <p className="mt-4 text-lg text-muted-foreground">Watch news reports and coverage of our observation and sensitization missions.</p>
+          </div>
+          
+          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+            {VIDEOS.map((video, idx) => (
+              <div key={idx} className="bg-card rounded-2xl overflow-hidden border border-border shadow-sm flex flex-col hover:-translate-y-1 transition-transform duration-300">
+                <div className="aspect-video w-full">
+                  <iframe
+                    width="100%"
+                    height="100%"
+                    src={`https://www.youtube.com/embed/${video.videoId}`}
+                    title={video.title}
+                    frameBorder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    className="w-full h-full"
+                  ></iframe>
+                </div>
+                <div className="p-6 flex-grow flex flex-col">
+                  <h3 className="text-lg font-display text-foreground leading-snug">
+                    {video.title}
+                  </h3>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
