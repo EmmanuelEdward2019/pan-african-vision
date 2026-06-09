@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { Mail, MapPin, Phone, Facebook, Twitter, Instagram, Youtube } from "lucide-react";
 import wk8 from "@/assets/workshop8.jpeg";
 
 export const Route = createFileRoute("/contact")({
@@ -77,6 +77,25 @@ function ContactPage() {
               phone="+231 8882 81157"
               email="liberia@panafricanwomenprojects.org"
             />
+
+            {/* Social Media */}
+            <div className="rounded-3xl border border-border bg-card p-8">
+              <div className="text-xs uppercase tracking-widest text-gold font-semibold">Follow Us</div>
+              <h3 className="mt-2 text-2xl font-display">Stay Connected</h3>
+              <p className="mt-3 text-sm text-muted-foreground">Follow our work and impact across Africa on social media.</p>
+              <div className="mt-5 flex gap-3">
+                {[
+                  { Icon: Facebook, href: "https://www.facebook.com/profile.php?id=100068791573921", label: "Facebook" },
+                  { Icon: Twitter, href: "https://x.com/pawproject2", label: "X (Twitter)" },
+                  { Icon: Instagram, href: "https://www.instagram.com/pawpafrica/", label: "Instagram" },
+                  { Icon: Youtube, href: "https://www.youtube.com/@panafricanwomenprojects287", label: "YouTube" },
+                ].map(({ Icon, href, label }) => (
+                  <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="rounded-full border border-border p-3 hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors">
+                    <Icon className="h-5 w-5" />
+                  </a>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
