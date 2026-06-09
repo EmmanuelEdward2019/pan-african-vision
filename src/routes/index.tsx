@@ -23,6 +23,7 @@ import wk7 from "@/assets/workshop7.jpeg";
 import wk8 from "@/assets/workshop8.jpeg";
 import wk18 from "@/assets/workshop18.jpeg";
 import education1 from "@/assets/education 1.jpg";
+import maize1 from "@/assets/Maize Mill.png";
 import healthcare from "@/assets/healthcare.jpg";
 import continentalReach from "@/assets/Continental Reach.jpg";
 import maternityCenter2 from "@/assets/maternity Center2.jpeg";
@@ -79,9 +80,9 @@ const SLIDES = [
   },
   {
     image: slider3,
-    eyebrow: "Education Foundation",
-    title: "Every African child\ndeserves a classroom.",
-    text: "Building schools, funding scholarships and championing free, compulsory primary education in every nation.",
+    eyebrow: "Grants & Empowerment",
+    title: "Empowering Women\nThrough Grants.",
+    text: "Providing financial support, enterprise funding, and recognizing outstanding contributions to community development.",
   },
   {
     image: owerri1,
@@ -91,9 +92,9 @@ const SLIDES = [
   },
   {
     image: slider4,
-    eyebrow: "Health & Wellbeing",
-    title: "Accessible healthcare\nfor all communities.",
-    text: "Establishing maternity centers, clinics, and health outreach programs for the most vulnerable populations.",
+    eyebrow: "Awards & Recognition",
+    title: "Recognizing Excellence\nAcross Africa.",
+    text: "Honoring the remarkable achievements of women and youth driving positive change in their communities.",
   },
   {
     image: wk5,
@@ -126,7 +127,7 @@ const SLIDES = [
     text: "Ensuring peaceful electoral transitions through active observation.",
   },
   {
-    image: slider7,
+    image: maize1,
     eyebrow: "Agriculture",
     title: "Sustainable farming,\nfood security.",
     text: "Supporting rural women farmers with modern tools, seeds, and direct market access.",
@@ -213,8 +214,10 @@ function HomePage() {
                   key={i}
                   onClick={() => setSlide(i)}
                   aria-label={`Slide ${i + 1}`}
-                  className={`h-0.5 transition-all ${i === slide ? "w-16 bg-gold" : "w-8 bg-white/30"}`}
-                />
+                  className="py-4 -my-4 cursor-pointer"
+                >
+                  <div className={`h-1 rounded-full transition-all ${i === slide ? "w-16 bg-gold" : "w-8 bg-white/30 hover:bg-white/50"}`} />
+                </button>
               ))}
             </div>
             <div className="hidden md:flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-white/60">
