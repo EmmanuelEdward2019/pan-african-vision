@@ -1,0 +1,609 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useState, useEffect, useMemo } from "react";
+import {
+  seedIfNeeded, authenticate, isSuperAdmin,
+  getBlogs, saveBlog, deleteBlog,
+  getEvents, saveEvent, deleteEvent,
+  getSubmissions, getDonations,
+  getTokens, addToken, removeToken,
+  type BlogPost, type EventItem, type Submission, type Donation,
+} from "@/lib/admin-store";
+import {
+  Search, Plus, Pencil, Trash2, LogOut, FileText, CalendarDays,
+  Inbox, Heart, Settings, ChevronLeft, ChevronRight, X, Key, Copy, Check,
+} from "lucide-react";
+
+export const Route = createFileRoute("/admin")({
+  component: AdminPage,
+});
+
+// ─── Main Admin Page ───
+
+function AdminPage() {
+  const [token, setToken] = useState("");
+  const [session, setSession] = useState<{ valid: boolean; isSuperAdmin: boolean } | null>(null);
+  const [inputToken, setInputToken] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    seedIfNeeded();
+    const saved = sessionStorage.getItem("pawp_admin_session");
+    if (saved) {
+      const auth = authenticate(saved);
+      if (auth.valid) { setToken(saved); setSession(auth); }
+    }
+  }, []);
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    const auth = authenticate(inputToken.trim());
+    if (auth.valid) {
+      setToken(inputToken.trim());
+      setSession(auth);
+      sessionStorage.setItem("pawp_admin_session", inputToken.trim());
+      setError("");
+    } else {
+      setError("Invalid access token. Please try again.");
+    }
+  };
+
+  const handleLogout = () => {
+    setToken("");
+    setSession(null);
+    sessionStorage.removeItem("pawp_admin_session");
+  };
+
+  if (!session?.valid) {
+    return <LoginScreen inputToken={inputToken} setInputToken={setInputToken} error={error} onSubmit={handleLogin} />;
+  }
+
+  return <Dashboard token={token} session={session} onLogout={handleLogout} />;
+}
+
+// ─── Login Screen ───
+
+function LoginScreen({ inputToken, setInputToken, error, onSubmit }: {
+  inputToken: string; setInputToken: (v: string) => void; error: string; onSubmit: (e: React.FormEvent) => void;
+}) {
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center p-4">
+      <div className="w-full max-w-md">
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gold/20 mb-4">
+            <Key className="h-8 w-8 text-gold" />
+          </div>
+          <h1 className="text-3xl font-bold text-white">PAWP Admin</h1>
+          <p className="text-slate-400 mt-2">Enter your access token to continue</p>
+        </div>
+        <form onSubmit={onSubmit} className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 space-y-6">
+          <div>
+            <label className="text-sm font-medium text-slate-300 block mb-2">Access Token</label>
+            <input
+              type="password"
+              value={inputToken}
+              onChange={(e) => setInputToken(e.target.value)}
+              placeholder="Enter your admin token"
+              className="w-full h-12 px-4 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-gold focus:border-transparent"
+              autoFocus
+            />
+          </div>
+          {error && <p className="text-red-400 text-sm">{error}</p>}
+          <button type="submit" className="w-full h-12 bg-gold hover:bg-gold/90 text-white font-semibold rounded-xl transition-colors">
+            Sign In
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+// ─── Dashboard ───
+
+type Tab = "blog" | "events" | "submissions" | "donations" | "settings";
+const TABS: { key: Tab; label: string; icon: typeof FileText; superOnly?: boolean }[] = [
+  { key: "blog", label: "Blog Posts", icon: FileText },
+  { key: "events", label: "Events", icon: CalendarDays },
+  { key: "submissions", label: "Submissions", icon: Inbox },
+  { key: "donations", label: "Donations", icon: Heart },
+  { key: "settings", label: "Settings", icon: Settings, superOnly: true },
+];
+
+function Dashboard({ token, session, onLogout }: {
+  token: string; session: { valid: boolean; isSuperAdmin: boolean }; onLogout: () => void;
+}) {
+  const [tab, setTab] = useState<Tab>("blog");
+  const visibleTabs = TABS.filter((t) => !t.superOnly || session.isSuperAdmin);
+
+  return (
+    <div className="min-h-screen bg-slate-50 flex">
+      {/* Sidebar */}
+      <aside className="w-64 bg-slate-900 text-white flex flex-col shrink-0 fixed inset-y-0 left-0 z-50">
+        <div className="p-6 border-b border-white/10">
+          <h2 className="text-lg font-bold">PAWP Admin</h2>
+          <p className="text-xs text-slate-400 mt-1">{session.isSuperAdmin ? "Super Admin" : "Admin"}</p>
+        </div>
+        <nav className="flex-1 p-4 space-y-1">
+          {visibleTabs.map(({ key, label, icon: Icon }) => (
+            <button
+              key={key}
+              onClick={() => setTab(key)}
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
+                tab === key ? "bg-gold text-white" : "text-slate-300 hover:bg-white/10"
+              }`}
+            >
+              <Icon className="h-4 w-4" /> {label}
+            </button>
+          ))}
+        </nav>
+        <div className="p-4 border-t border-white/10">
+          <button onClick={onLogout} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-white/10 transition-colors">
+            <LogOut className="h-4 w-4" /> Sign Out
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-1 ml-64 p-8">
+        {tab === "blog" && <BlogTab />}
+        {tab === "events" && <EventsTab />}
+        {tab === "submissions" && <SubmissionsTab />}
+        {tab === "donations" && <DonationsTab />}
+        {tab === "settings" && session.isSuperAdmin && <SettingsTab />}
+      </main>
+    </div>
+  );
+}
+
+// ─── Blog Tab ───
+
+function BlogTab() {
+  const [blogs, setBlogs] = useState<BlogPost[]>([]);
+  const [editing, setEditing] = useState<BlogPost | null>(null);
+  const [creating, setCreating] = useState(false);
+
+  useEffect(() => { setBlogs(getBlogs()); }, []);
+
+  const handleSave = (post: Omit<BlogPost, "id"> & { id?: string }) => {
+    saveBlog(post);
+    setBlogs(getBlogs());
+    setEditing(null);
+    setCreating(false);
+  };
+
+  const handleDelete = (id: string) => {
+    if (!confirm("Delete this blog post?")) return;
+    deleteBlog(id);
+    setBlogs(getBlogs());
+  };
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-8">
+        <h1 className="text-2xl font-bold">Blog Posts</h1>
+        <button onClick={() => { setCreating(true); setEditing(null); }} className="inline-flex items-center gap-2 bg-primary text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors">
+          <Plus className="h-4 w-4" /> New Post
+        </button>
+      </div>
+
+      {(creating || editing) && (
+        <BlogForm initial={editing} onSave={handleSave} onCancel={() => { setCreating(false); setEditing(null); }} />
+      )}
+
+      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+        <table className="w-full text-sm">
+          <thead className="bg-slate-50 border-b">
+            <tr>
+              <th className="text-left px-6 py-4 font-semibold text-slate-600">Title</th>
+              <th className="text-left px-6 py-4 font-semibold text-slate-600">Category</th>
+              <th className="text-left px-6 py-4 font-semibold text-slate-600">Date</th>
+              <th className="text-right px-6 py-4 font-semibold text-slate-600">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {blogs.map((b) => (
+              <tr key={b.id} className="hover:bg-slate-50 transition-colors">
+                <td className="px-6 py-4 font-medium max-w-xs truncate">{b.title}</td>
+                <td className="px-6 py-4"><span className="px-2.5 py-1 bg-gold/10 text-gold text-xs font-semibold rounded-full">{b.category}</span></td>
+                <td className="px-6 py-4 text-slate-500">{b.date}</td>
+                <td className="px-6 py-4 text-right space-x-2">
+                  <button onClick={() => { setEditing(b); setCreating(false); }} className="p-2 hover:bg-slate-100 rounded-lg transition-colors"><Pencil className="h-4 w-4 text-slate-500" /></button>
+                  <button onClick={() => handleDelete(b.id)} className="p-2 hover:bg-red-50 rounded-lg transition-colors"><Trash2 className="h-4 w-4 text-red-500" /></button>
+                </td>
+              </tr>
+            ))}
+            {blogs.length === 0 && <tr><td colSpan={4} className="px-6 py-12 text-center text-slate-400">No blog posts yet.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function BlogForm({ initial, onSave, onCancel }: {
+  initial: BlogPost | null; onSave: (p: Omit<BlogPost, "id"> & { id?: string }) => void; onCancel: () => void;
+}) {
+  const [title, setTitle] = useState(initial?.title ?? "");
+  const [category, setCategory] = useState(initial?.category ?? "");
+  const [date, setDate] = useState(initial?.date ?? "");
+  const [excerpt, setExcerpt] = useState(initial?.excerpt ?? "");
+  const [content, setContent] = useState(initial?.content ?? "");
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSave({ id: initial?.id, title, category, date, excerpt, content });
+  };
+
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200 p-8 mb-8">
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-lg font-bold">{initial ? "Edit Post" : "Create New Post"}</h2>
+        <button onClick={onCancel} className="p-2 hover:bg-slate-100 rounded-lg"><X className="h-5 w-5" /></button>
+      </div>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="md:col-span-2">
+            <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">Title</label>
+            <input value={title} onChange={(e) => setTitle(e.target.value)} required className="w-full h-11 px-4 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary" />
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">Category</label>
+            <input value={category} onChange={(e) => setCategory(e.target.value)} required className="w-full h-11 px-4 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary" />
+          </div>
+        </div>
+        <div>
+          <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">Date</label>
+          <input value={date} onChange={(e) => setDate(e.target.value)} required className="w-full h-11 px-4 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="e.g. Jun 2026" />
+        </div>
+        <div>
+          <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">Excerpt</label>
+          <input value={excerpt} onChange={(e) => setExcerpt(e.target.value)} required className="w-full h-11 px-4 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary" />
+        </div>
+        <div>
+          <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">Content</label>
+          <textarea value={content} onChange={(e) => setContent(e.target.value)} rows={5} required className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary resize-y" />
+        </div>
+        <div className="flex gap-3 pt-2">
+          <button type="submit" className="bg-primary text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-primary/90">{initial ? "Update" : "Create"}</button>
+          <button type="button" onClick={onCancel} className="border border-slate-200 px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-50">Cancel</button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+// ─── Events Tab ───
+
+function EventsTab() {
+  const [events, setEvents] = useState<EventItem[]>([]);
+  const [editing, setEditing] = useState<EventItem | null>(null);
+  const [creating, setCreating] = useState(false);
+
+  useEffect(() => { setEvents(getEvents()); }, []);
+
+  const handleSave = (ev: Omit<EventItem, "id"> & { id?: string }) => {
+    saveEvent(ev);
+    setEvents(getEvents());
+    setEditing(null);
+    setCreating(false);
+  };
+
+  const handleDelete = (id: string) => {
+    if (!confirm("Delete this event?")) return;
+    deleteEvent(id);
+    setEvents(getEvents());
+  };
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-8">
+        <h1 className="text-2xl font-bold">Events</h1>
+        <button onClick={() => { setCreating(true); setEditing(null); }} className="inline-flex items-center gap-2 bg-primary text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors">
+          <Plus className="h-4 w-4" /> New Event
+        </button>
+      </div>
+
+      {(creating || editing) && (
+        <EventForm initial={editing} onSave={handleSave} onCancel={() => { setCreating(false); setEditing(null); }} />
+      )}
+
+      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+        <table className="w-full text-sm">
+          <thead className="bg-slate-50 border-b">
+            <tr>
+              <th className="text-left px-6 py-4 font-semibold text-slate-600">Title</th>
+              <th className="text-left px-6 py-4 font-semibold text-slate-600">Location</th>
+              <th className="text-left px-6 py-4 font-semibold text-slate-600">Date</th>
+              <th className="text-right px-6 py-4 font-semibold text-slate-600">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {events.map((ev) => (
+              <tr key={ev.id} className="hover:bg-slate-50 transition-colors">
+                <td className="px-6 py-4 font-medium max-w-xs truncate">{ev.title}</td>
+                <td className="px-6 py-4 text-slate-500">{ev.location}</td>
+                <td className="px-6 py-4 text-slate-500">{ev.date}</td>
+                <td className="px-6 py-4 text-right space-x-2">
+                  <button onClick={() => { setEditing(ev); setCreating(false); }} className="p-2 hover:bg-slate-100 rounded-lg transition-colors"><Pencil className="h-4 w-4 text-slate-500" /></button>
+                  <button onClick={() => handleDelete(ev.id)} className="p-2 hover:bg-red-50 rounded-lg transition-colors"><Trash2 className="h-4 w-4 text-red-500" /></button>
+                </td>
+              </tr>
+            ))}
+            {events.length === 0 && <tr><td colSpan={4} className="px-6 py-12 text-center text-slate-400">No events yet.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function EventForm({ initial, onSave, onCancel }: {
+  initial: EventItem | null; onSave: (e: Omit<EventItem, "id"> & { id?: string }) => void; onCancel: () => void;
+}) {
+  const [title, setTitle] = useState(initial?.title ?? "");
+  const [date, setDate] = useState(initial?.date ?? "");
+  const [location, setLocation] = useState(initial?.location ?? "");
+  const [theme, setTheme] = useState(initial?.theme ?? "");
+  const [preview, setPreview] = useState(initial?.preview ?? "");
+  const [content, setContent] = useState(initial?.content ?? "");
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSave({ id: initial?.id, title, date, location, theme, preview, content });
+  };
+
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200 p-8 mb-8">
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-lg font-bold">{initial ? "Edit Event" : "Create New Event"}</h2>
+        <button onClick={onCancel} className="p-2 hover:bg-slate-100 rounded-lg"><X className="h-5 w-5" /></button>
+      </div>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">Title</label>
+          <input value={title} onChange={(e) => setTitle(e.target.value)} required className="w-full h-11 px-4 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary" />
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">Date</label>
+            <input value={date} onChange={(e) => setDate(e.target.value)} required className="w-full h-11 px-4 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary" />
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">Location</label>
+            <input value={location} onChange={(e) => setLocation(e.target.value)} required className="w-full h-11 px-4 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary" />
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">Theme</label>
+            <input value={theme} onChange={(e) => setTheme(e.target.value)} required className="w-full h-11 px-4 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary" />
+          </div>
+        </div>
+        <div>
+          <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">Preview</label>
+          <input value={preview} onChange={(e) => setPreview(e.target.value)} required className="w-full h-11 px-4 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary" />
+        </div>
+        <div>
+          <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">Content</label>
+          <textarea value={content} onChange={(e) => setContent(e.target.value)} rows={5} required className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary resize-y" />
+        </div>
+        <div className="flex gap-3 pt-2">
+          <button type="submit" className="bg-primary text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-primary/90">{initial ? "Update" : "Create"}</button>
+          <button type="button" onClick={onCancel} className="border border-slate-200 px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-50">Cancel</button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+// ─── Submissions Tab ───
+
+const SUB_FILTERS = ["All", "Contact", "Volunteer", "Member"] as const;
+const PAGE_SIZE = 10;
+
+function SubmissionsTab() {
+  const [submissions, setSubmissions] = useState<Submission[]>([]);
+  const [filter, setFilter] = useState<typeof SUB_FILTERS[number]>("All");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+
+  useEffect(() => { setSubmissions(getSubmissions()); }, []);
+
+  const filtered = useMemo(() => {
+    let data = submissions;
+    if (filter !== "All") data = data.filter((s) => s.type === filter.toLowerCase());
+    if (search.trim()) {
+      const q = search.toLowerCase();
+      data = data.filter((s) => s.name.toLowerCase().includes(q) || s.email.toLowerCase().includes(q));
+    }
+    return data;
+  }, [submissions, filter, search]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const paged = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  useEffect(() => { setPage(1); }, [filter, search]);
+
+  return (
+    <div>
+      <h1 className="text-2xl font-bold mb-8">Form Submissions</h1>
+
+      <div className="flex flex-wrap items-center gap-4 mb-6">
+        <div className="flex gap-2">
+          {SUB_FILTERS.map((f) => (
+            <button key={f} onClick={() => setFilter(f)} className={`px-4 py-2 rounded-full text-sm font-semibold transition-colors ${filter === f ? "bg-primary text-white" : "bg-white border border-slate-200 text-slate-600 hover:border-primary/50"}`}>
+              {f}
+            </button>
+          ))}
+        </div>
+        <div className="relative flex-1 max-w-sm ml-auto">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by name or email..." className="w-full h-10 pl-10 pr-4 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
+        </div>
+      </div>
+
+      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+        <table className="w-full text-sm">
+          <thead className="bg-slate-50 border-b">
+            <tr>
+              <th className="text-left px-6 py-4 font-semibold text-slate-600">Type</th>
+              <th className="text-left px-6 py-4 font-semibold text-slate-600">Name</th>
+              <th className="text-left px-6 py-4 font-semibold text-slate-600">Email</th>
+              <th className="text-left px-6 py-4 font-semibold text-slate-600">Date</th>
+              <th className="text-left px-6 py-4 font-semibold text-slate-600">Details</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {paged.map((s) => (
+              <tr key={s.id} className="hover:bg-slate-50 transition-colors">
+                <td className="px-6 py-4">
+                  <span className={`px-2.5 py-1 text-xs font-semibold rounded-full ${
+                    s.type === "contact" ? "bg-blue-50 text-blue-600" :
+                    s.type === "volunteer" ? "bg-green-50 text-green-600" :
+                    "bg-purple-50 text-purple-600"
+                  }`}>{s.type}</span>
+                </td>
+                <td className="px-6 py-4 font-medium">{s.name}</td>
+                <td className="px-6 py-4 text-slate-500">{s.email}</td>
+                <td className="px-6 py-4 text-slate-500">{new Date(s.date).toLocaleDateString()}</td>
+                <td className="px-6 py-4 text-slate-500 max-w-xs truncate">
+                  {Object.entries(s.details).map(([k, v]) => `${k}: ${v}`).join(", ")}
+                </td>
+              </tr>
+            ))}
+            {paged.length === 0 && <tr><td colSpan={5} className="px-6 py-12 text-center text-slate-400">No submissions found.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Pagination */}
+      <div className="flex items-center justify-between mt-6">
+        <p className="text-sm text-slate-500">Showing {((page - 1) * PAGE_SIZE) + 1}–{Math.min(page * PAGE_SIZE, filtered.length)} of {filtered.length}</p>
+        <div className="flex gap-2">
+          <button disabled={page <= 1} onClick={() => setPage(page - 1)} className="p-2 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"><ChevronLeft className="h-4 w-4" /></button>
+          {Array.from({ length: totalPages }, (_, i) => i + 1).slice(Math.max(0, page - 3), page + 2).map((p) => (
+            <button key={p} onClick={() => setPage(p)} className={`h-9 w-9 rounded-lg text-sm font-medium ${p === page ? "bg-primary text-white" : "border border-slate-200 hover:bg-slate-50"}`}>{p}</button>
+          ))}
+          <button disabled={page >= totalPages} onClick={() => setPage(page + 1)} className="p-2 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"><ChevronRight className="h-4 w-4" /></button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Donations Tab ───
+
+function DonationsTab() {
+  const [donations, setDonations] = useState<Donation[]>([]);
+  const [page, setPage] = useState(1);
+
+  useEffect(() => { setDonations(getDonations()); }, []);
+
+  const totalPages = Math.max(1, Math.ceil(donations.length / PAGE_SIZE));
+  const paged = donations.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  return (
+    <div>
+      <h1 className="text-2xl font-bold mb-8">Donation Records</h1>
+
+      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+        <table className="w-full text-sm">
+          <thead className="bg-slate-50 border-b">
+            <tr>
+              <th className="text-left px-6 py-4 font-semibold text-slate-600">Name</th>
+              <th className="text-left px-6 py-4 font-semibold text-slate-600">Email</th>
+              <th className="text-left px-6 py-4 font-semibold text-slate-600">Amount</th>
+              <th className="text-left px-6 py-4 font-semibold text-slate-600">Type</th>
+              <th className="text-left px-6 py-4 font-semibold text-slate-600">Date</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {paged.map((d) => (
+              <tr key={d.id} className="hover:bg-slate-50 transition-colors">
+                <td className="px-6 py-4 font-medium">{d.firstName} {d.lastName}</td>
+                <td className="px-6 py-4 text-slate-500">{d.email}</td>
+                <td className="px-6 py-4 font-semibold">{d.currency === "USD" ? "$" : "₦"}{d.amount.toLocaleString()}</td>
+                <td className="px-6 py-4"><span className="px-2.5 py-1 bg-gold/10 text-gold text-xs font-semibold rounded-full">{d.donationType}</span></td>
+                <td className="px-6 py-4 text-slate-500">{new Date(d.date).toLocaleDateString()}</td>
+              </tr>
+            ))}
+            {paged.length === 0 && <tr><td colSpan={5} className="px-6 py-12 text-center text-slate-400">No donations recorded yet.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+
+      {donations.length > PAGE_SIZE && (
+        <div className="flex items-center justify-between mt-6">
+          <p className="text-sm text-slate-500">Showing {((page - 1) * PAGE_SIZE) + 1}–{Math.min(page * PAGE_SIZE, donations.length)} of {donations.length}</p>
+          <div className="flex gap-2">
+            <button disabled={page <= 1} onClick={() => setPage(page - 1)} className="p-2 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-40"><ChevronLeft className="h-4 w-4" /></button>
+            <button disabled={page >= totalPages} onClick={() => setPage(page + 1)} className="p-2 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-40"><ChevronRight className="h-4 w-4" /></button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Settings Tab ───
+
+function SettingsTab() {
+  const [tokens, setTokens] = useState<string[]>([]);
+  const [copied, setCopied] = useState<string | null>(null);
+
+  useEffect(() => { setTokens(getTokens()); }, []);
+
+  const handleGenerate = () => {
+    const t = addToken();
+    setTokens(getTokens());
+    setCopied(t);
+    setTimeout(() => setCopied(null), 3000);
+  };
+
+  const handleRevoke = (t: string) => {
+    if (!confirm("Revoke this token? The admin using it will lose access.")) return;
+    removeToken(t);
+    setTokens(getTokens());
+  };
+
+  const copyToClipboard = (t: string) => {
+    navigator.clipboard.writeText(t);
+    setCopied(t);
+    setTimeout(() => setCopied(null), 2000);
+  };
+
+  return (
+    <div>
+      <h1 className="text-2xl font-bold mb-8">Settings & Token Management</h1>
+
+      <div className="bg-white rounded-2xl border border-slate-200 p-8 max-w-2xl">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h2 className="text-lg font-bold">Access Tokens</h2>
+            <p className="text-sm text-slate-500 mt-1">Generate tokens for other admins to access this dashboard.</p>
+          </div>
+          <button onClick={handleGenerate} className="inline-flex items-center gap-2 bg-gold text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-gold/90 transition-colors">
+            <Key className="h-4 w-4" /> Generate Token
+          </button>
+        </div>
+
+        {tokens.length === 0 ? (
+          <p className="text-slate-400 text-sm py-8 text-center">No tokens generated yet.</p>
+        ) : (
+          <div className="space-y-3">
+            {tokens.map((t) => (
+              <div key={t} className="flex items-center justify-between bg-slate-50 rounded-xl px-5 py-3">
+                <code className="text-sm font-mono text-slate-700">{t}</code>
+                <div className="flex gap-2">
+                  <button onClick={() => copyToClipboard(t)} className="p-2 hover:bg-slate-200 rounded-lg transition-colors">
+                    {copied === t ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4 text-slate-400" />}
+                  </button>
+                  <button onClick={() => handleRevoke(t)} className="p-2 hover:bg-red-50 rounded-lg transition-colors">
+                    <Trash2 className="h-4 w-4 text-red-500" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

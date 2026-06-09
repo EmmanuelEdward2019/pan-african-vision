@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { Mail, MapPin, Phone, Facebook, Twitter, Instagram, Youtube } from "lucide-react";
+import { saveSubmission } from "@/lib/admin-store";
 import wk8 from "@/assets/workshop8.jpeg";
 
 export const Route = createFileRoute("/contact")({
@@ -29,7 +31,23 @@ function ContactPage() {
       <section className="py-20">
         <div className="container-pa grid gap-12 lg:grid-cols-12">
           {/* Form */}
-          <form className="lg:col-span-7 rounded-3xl border border-border bg-card p-10 space-y-6" onSubmit={(e) => { e.preventDefault(); alert("Thank you — we'll be in touch shortly."); }}>
+          <form className="lg:col-span-7 rounded-3xl border border-border bg-card p-10 space-y-6" onSubmit={(e) => {
+            e.preventDefault();
+            const fd = new FormData(e.currentTarget);
+            const name = (fd.get("name") as string) || "";
+            const email = (fd.get("email") as string) || "";
+            const org = (fd.get("org") as string) || "";
+            const subject = (fd.get("subject") as string) || "";
+            saveSubmission({
+              type: "contact",
+              name,
+              email,
+              date: new Date().toISOString(),
+              details: { organization: org, subject },
+            });
+            alert("Thank you — we'll be in touch shortly.");
+            e.currentTarget.reset();
+          }}>
             <h2 className="text-2xl font-display">Send us a message</h2>
             <div className="grid gap-6 md:grid-cols-2">
               <Field label="Full name" name="name" />

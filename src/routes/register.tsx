@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CheckCircle2, Loader2 } from "lucide-react";
+import { saveSubmission } from "@/lib/admin-store";
 
 export const Route = createFileRoute("/register")({
   component: RegisterPage,
@@ -49,6 +50,22 @@ function RegisterPage() {
     setIsSubmitting(true);
     // Simulate API call and email sending
     await new Promise((resolve) => setTimeout(resolve, 1500));
+    
+    const currentTab = document.querySelector('[data-state="active"][role="tab"]')?.textContent?.toLowerCase() || "volunteer";
+    const type = currentTab.includes("member") ? "member" as const : "volunteer" as const;
+    saveSubmission({
+      type,
+      name: `${data.firstName} ${data.lastName}`,
+      email: data.email,
+      date: new Date().toISOString(),
+      details: {
+        phone: data.phone,
+        region: data.region,
+        country: data.country,
+        interests: data.interests || "",
+      },
+    });
+    
     console.log("Registration Submitted:", data);
     setIsSubmitting(false);
     setIsSubmitted(true);

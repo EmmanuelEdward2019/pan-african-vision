@@ -19,7 +19,6 @@ const nav = [
   { label: "Events", to: "/events" },
   { label: "Observation Mission", to: "/observation" },
   { label: "Gallery", to: "/gallery" },
-  { label: "Blog", to: "/blog" },
 
   { label: "Contact", to: "/contact" },
 ];

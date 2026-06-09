@@ -42,7 +42,7 @@ export function SiteFooter() {
             <li><Link to="/observation" className="link-underline">Observation Mission</Link></li>
             <li><Link to="/gallery" className="link-underline">Gallery</Link></li>
             <li><Link to="/trustees" className="link-underline">Board of Trustees</Link></li>
-            <li><Link to="/blog" className="link-underline">Blog</Link></li>
+
 
           </ul>
         </div>

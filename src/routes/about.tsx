@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { OrgansSection } from "@/components/organs-section";
-import founder from "@/assets/profile founder.jpeg";
 import hero from "@/assets/slider3.jpeg";
 import profilePdf from "@/assets/PAN AFRICAN WOMON PROJECT PROFILE B-1.pdf";
 import slide4 from "@/assets/4.jpeg";
@@ -89,32 +88,18 @@ function AboutPage() {
 
       <OrgansSection />
 
-      {/* Founder / Leadership note */}
+      {/* Continental Reach section */}
       <section className="py-24 md:py-32">
-        <div className="container-pa grid gap-16 lg:grid-cols-12 items-center">
-          <div className="lg:col-span-5">
-            <div className="relative overflow-hidden rounded-3xl aspect-[4/5]">
-              <img src={founder} alt="Dr. (Mrs.) Eno Ben Udensi" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
-              <div className="absolute inset-x-0 bottom-0 p-6 bg-gradient-to-t from-black/80 to-transparent">
-                <div className="text-xs uppercase tracking-widest text-gold">Leadership</div>
-                <div className="text-white font-display text-xl mt-1">Dr. (Mrs.) Eno Ben Udensi</div>
-                <Link to="/eno-ben-udensi" className="inline-block mt-3 px-4 py-1.5 border border-gold text-gold text-xs font-semibold rounded-full hover:bg-gold hover:text-black transition-colors">
-                  View Profile
-                </Link>
-              </div>
-            </div>
-          </div>
-          <div className="lg:col-span-7">
-            <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Continental Reach</div>
-            <h2 className="mt-4 text-4xl md:text-5xl font-display text-balance">Phased across every region of Africa.</h2>
-            <p className="mt-6 text-lg text-muted-foreground">
-              PAWP is launched in phases across East Africa, West Africa, Central Africa, North Africa and Southern Africa — with regional headquarters anchoring rapid programme rollout and lasting community presence.
-            </p>
-            <div className="mt-8 grid grid-cols-2 gap-4">
-              {["North Africa", "West Africa", "East Africa", "Central Africa", "Southern Africa", "Indian Ocean"].map((r) => (
-                <div key={r} className="rounded-xl border border-border bg-card px-4 py-3 text-sm font-medium">{r}</div>
-              ))}
-            </div>
+        <div className="container-pa flex flex-col items-center text-center max-w-4xl mx-auto">
+          <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Continental Reach</div>
+          <h2 className="mt-4 text-4xl md:text-5xl font-display text-balance">Phased across every region of Africa.</h2>
+          <p className="mt-6 text-lg text-muted-foreground">
+            PAWP is launched in phases across East Africa, West Africa, Central Africa, North Africa and Southern Africa — with regional headquarters anchoring rapid programme rollout and lasting community presence.
+          </p>
+          <div className="mt-8 grid grid-cols-2 md:grid-cols-3 gap-4 w-full">
+            {["North Africa", "West Africa", "East Africa", "Central Africa", "Southern Africa", "Indian Ocean"].map((r) => (
+              <div key={r} className="rounded-xl border border-border bg-card px-4 py-3 text-sm font-medium">{r}</div>
+            ))}
           </div>
         </div>
       </section>

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { CheckCircle2, Heart, Loader2 } from "lucide-react";
+import { saveDonation } from "@/lib/admin-store";
 
 export const Route = createFileRoute("/donate")({
   component: DonatePage,
@@ -63,6 +64,16 @@ function DonatePage() {
     // Simulate API call to payment provider (e.g. Stripe Checkout)
     await new Promise((resolve) => setTimeout(resolve, 1500));
     console.log("Processing donation:", { type: donationType, currency, amount, ...data });
+    
+    saveDonation({
+      firstName: data.firstName,
+      lastName: data.lastName,
+      email: data.email,
+      amount,
+      currency,
+      donationType,
+      date: new Date().toISOString(),
+    });
     
     setIsSubmitting(false);
     setIsSubmitted(true);
