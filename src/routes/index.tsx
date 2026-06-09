@@ -275,7 +275,7 @@ function HomePage() {
               From Abuja <br /><span className="italic text-gold">to Cairo.</span>
             </h2>
             <p className="mt-6 text-lg text-white/80 leading-relaxed">
-              Our projects, ambassadors and observation missions light up across all 54 African nations as the movement grows. Hover any country to explore.
+              Our projects, ambassadors and observation missions light up across all 54 African nations as the movement grows.
             </p>
             <div className="mt-8 grid grid-cols-3 gap-4 text-center">
               {[
