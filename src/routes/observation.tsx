@@ -43,6 +43,22 @@ import ed13 from "@/assets/election day13.jpeg";
 import ed14 from "@/assets/election day14.jpeg";
 import ed15 from "@/assets/election day15.jpeg";
 import ed16 from "@/assets/election day16.jpeg";
+import malawi from "@/assets/malawi.jpeg";
+
+// Botswana Presidential Election Images
+import bots1 from "@/assets/Botswana 1.jpeg";
+import bots2 from "@/assets/Botswana2.jpeg";
+import bots3 from "@/assets/Botswana3.jpeg";
+import bots4 from "@/assets/Botswana4.jpeg";
+import bots5 from "@/assets/Botswana5.jpeg";
+import bots6 from "@/assets/Botswana6.jpeg";
+import bots7 from "@/assets/Botswana7.jpeg";
+import bots8 from "@/assets/Botswana8.jpeg";
+import bots9 from "@/assets/Botswana9.jpeg";
+import bots10 from "@/assets/Botswana10.jpeg";
+import bots11 from "@/assets/Botswana11.jpeg";
+import bots12 from "@/assets/Botswana12.jpeg";
+import bots13 from "@/assets/Botswana13.jpeg";
 
 // Owerri Sensitization Drive Images
 import ow1 from "@/assets/owerri1.jpeg";
@@ -255,6 +271,25 @@ const VIDEOS: { title: string; subtitle?: string; videoId?: string; videoSrc?: s
 
 const OBSERVATION_EVENTS_DATA = [
   {
+    id: "botswana-election-observation",
+    title: "PAN AFRICAN WOMEN PROJECTS OBSERVATION MISSION AT BOTSWANA PRESIDENTIAL ELECTION",
+    date: "3rd October, 2019",
+    location: "Botswana",
+    theme: "Observation Mission",
+    preview: "Pan African Women Projects field observation during the Botswana Presidential Election.",
+    content: (
+      <>
+        <p>
+          Pan African Women Projects deployed an observation mission for the Presidential Election in Botswana on the 3rd of October, 2019.
+        </p>
+        <p>
+          Our team of observers worked to ensure the electoral process was free, fair, and transparent, promoting democratic values and peaceful transitions.
+        </p>
+      </>
+    ),
+    gallery: [bots1, bots2, bots3, bots4, bots5, bots6, bots7, bots8, bots9, bots10, bots11, bots12, bots13],
+  },
+  {
     id: "malawi-workshop",
     title: "Sensitization Workshop in Lilongwe, Malawi",
     date: "",
@@ -290,7 +325,7 @@ const OBSERVATION_EVENTS_DATA = [
         </p>
       </>
     ),
-    gallery: [ed1, ed2, ed3, ed4, ed5, ed6, ed7, ed8, ed9, ed10, ed11, ed12, ed13, ed14, ed15, ed16],
+    gallery: [ed1, ed2, ed3, ed4, ed5, ed6, ed7, ed8, ed9, ed10, ed11, ed12, ed13, ed14, ed15, ed16, malawi],
   },
   {
     id: "owerri-sensitization",

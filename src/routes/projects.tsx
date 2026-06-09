@@ -18,6 +18,9 @@ import s4 from "@/assets/Screenshot 2026-06-08 at 09.05.11.png";
 import s5 from "@/assets/Screenshot 2026-06-08 at 09.05.27.png";
 import s6 from "@/assets/Screenshot 2026-06-08 at 09.05.41.png";
 import s7 from "@/assets/Screenshot 2026-06-08 at 09.05.56.png";
+import maize1 from "@/assets/Maize Mill.png";
+import maize2 from "@/assets/Maize Mill2.png";
+import maize3 from "@/assets/Maize Mill3.png";
 import s8 from "@/assets/Screenshot 2026-06-08 at 09.06.09.png";
 import s9 from "@/assets/Screenshot 2026-06-08 at 09.06.23.png";
 import s10 from "@/assets/Screenshot 2026-06-08 at 09.06.38.png";
@@ -43,7 +46,7 @@ const PROJECTS_DATA = [
     status: "Flagship · Ongoing",
     date: "Flagged off 2024 — Present",
     location: "Bong County, Liberia",
-    beneficiaries: "12,000 women & children to benefit",
+    beneficiaries: "500+ women & children to benefit",
     preview: "A step in reducing maternal & infant mortality rate by Pan African Women Projects through the construction of a modern maternity centre.",
     content: (
       <div className="space-y-4">
@@ -78,7 +81,7 @@ const PROJECTS_DATA = [
   },
   {
     title: "MAMAS Farm and Food Complex Project",
-    featuredImage: s1,
+    featuredImage: maize1,
     status: "Upcoming Project",
     date: "Flagoff Q1 2028",
     location: "West Africa, Southern Africa, East/North Africa, Central Africa",
@@ -150,7 +153,7 @@ const PROJECTS_DATA = [
       { date: "December 2030", title: "4th Launch: North Africa", text: "Flagoff in Saharawi Republic." },
       { date: "April 2031", title: "5th Launch: Central Africa", text: "Flagoff in Central African Republic." }
     ],
-    gallery: [s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11]
+    gallery: [maize2, maize3]
   }
 ];
 

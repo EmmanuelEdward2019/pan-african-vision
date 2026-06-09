@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
 import ev1 from "@/assets/Event1.jpeg";
 import ev2 from "@/assets/Event2.jpeg";
 import ev3 from "@/assets/Event3.jpeg";
@@ -13,6 +14,35 @@ import ev10 from "@/assets/event 11.jpeg";
 const EVENT_IMAGES = [ev1, ev2, ev3, ev4, ev5, ev6, ev7, ev8, ev9, ev10];
 
 export function EventCarousel() {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [isHovered, setIsHovered] = useState(false);
+
+  useEffect(() => {
+    let animationId: number;
+    let lastTime = performance.now();
+
+    const scroll = (time: number) => {
+      if (scrollRef.current && !isHovered) {
+        // Increment scroll position smoothly based on time delta
+        const delta = time - lastTime;
+        if (delta > 16) { // Approx 60fps
+          scrollRef.current.scrollLeft += 1;
+          // If we've scrolled past half the width (which is one full set of images), reset to 0
+          if (scrollRef.current.scrollLeft >= scrollRef.current.scrollWidth / 2) {
+            scrollRef.current.scrollLeft = 0;
+          }
+          lastTime = time;
+        }
+      } else {
+        lastTime = time;
+      }
+      animationId = requestAnimationFrame(scroll);
+    };
+
+    animationId = requestAnimationFrame(scroll);
+    return () => cancelAnimationFrame(animationId);
+  }, [isHovered]);
+
   return (
     <section className="py-24 bg-background overflow-hidden relative">
       <div className="container-pa text-center mb-12">
@@ -22,21 +52,14 @@ export function EventCarousel() {
         </h2>
       </div>
 
-      {/* Marquee Wrapper */}
-      <div className="flex w-full overflow-x-auto md:overflow-hidden relative group snap-x snap-mandatory pb-4 scrollbar-hide">
+      {/* Scrollable Wrapper */}
+      <div className="flex w-full overflow-x-auto relative pb-4 scrollbar-hide"
+           ref={scrollRef}
+           onMouseEnter={() => setIsHovered(true)}
+           onMouseLeave={() => setIsHovered(false)}
+           onTouchStart={() => setIsHovered(true)}
+           onTouchEnd={() => setIsHovered(false)}>
         <style dangerouslySetInnerHTML={{__html: `
-          @keyframes marquee {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
-          }
-          @media (min-width: 768px) {
-            .animate-marquee-desktop {
-              animation: marquee 40s linear infinite;
-            }
-            .animate-marquee-desktop:hover {
-              animation-play-state: paused;
-            }
-          }
           .scrollbar-hide::-webkit-scrollbar {
             display: none;
           }
@@ -45,10 +68,10 @@ export function EventCarousel() {
             scrollbar-width: none;
           }
         `}} />
-        <div className="flex w-max animate-marquee-desktop gap-4 px-4 md:px-2">
+        <div className="flex w-max gap-4 px-4 md:px-2">
           {/* Duplicate list twice for seamless looping */}
           {[...EVENT_IMAGES, ...EVENT_IMAGES].map((img, i) => (
-            <div key={i} className="relative h-64 md:h-80 rounded-2xl overflow-hidden shrink-0 snap-center">
+            <div key={i} className="relative h-64 md:h-80 rounded-2xl overflow-hidden shrink-0">
               <img src={img} alt={`Event ${i}`} className="w-auto h-full object-contain hover:scale-105 transition-transform duration-500 bg-black/5" loading="lazy" />
             </div>
           ))}
