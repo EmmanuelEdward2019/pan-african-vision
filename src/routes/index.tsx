@@ -44,8 +44,8 @@ const SLIDES = [
   {
     image: wk7,
     eyebrow: "Education & Awareness",
-    title: "Knowledge is Power.",
-    text: "Equipping communities with the tools to advocate for their rights.",
+    title: "Pan African Women\nProjects",
+    text: "A continental movement of women rewriting Africa's future through education, health, advocacy and sustainable development.",
   },
   {
     image: slide4,
