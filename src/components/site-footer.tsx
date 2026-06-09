@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import logo from "@/assets/logo2.png";
-import { Facebook, Twitter, Instagram, Linkedin, Mail } from "lucide-react";
+import { Facebook, Twitter, Instagram, Youtube, Mail } from "lucide-react";
 
 export function SiteFooter() {
   return (
@@ -20,8 +20,13 @@ export function SiteFooter() {
             A continental humanitarian and developmental movement of African women — empowering communities through education, health, advocacy, investment and sustainable development.
           </p>
           <div className="mt-6 flex gap-3">
-            {[Facebook, Twitter, Instagram, Linkedin].map((Icon, i) => (
-              <a key={i} href="#" aria-label="social" className="rounded-full border border-white/20 p-2 hover:bg-gold hover:text-primary hover:border-gold transition-colors">
+            {[
+              { Icon: Facebook, href: "https://www.facebook.com/profile.php?id=100068791573921", label: "Facebook" },
+              { Icon: Twitter, href: "https://x.com/pawproject2", label: "X (Twitter)" },
+              { Icon: Instagram, href: "https://www.instagram.com/pawpafrica/", label: "Instagram" },
+              { Icon: Youtube, href: "https://www.youtube.com/@panafricanwomenprojects287", label: "YouTube" },
+            ].map(({ Icon, href, label }) => (
+              <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="rounded-full border border-white/20 p-2 hover:bg-gold hover:text-primary hover:border-gold transition-colors">
                 <Icon className="h-4 w-4" />
               </a>
             ))}
