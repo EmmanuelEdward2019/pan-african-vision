@@ -35,7 +35,9 @@ const IMAGES_DATA = Object.entries(assetModules)
            !p.includes('slider1') &&
            !p.includes('democracy') &&
            !p.includes('maternity center') &&
-           !p.includes('accreditation');
+           !p.includes('accredit') &&
+           !p.includes('letter') &&
+           !p.includes('screenshot 2026-06-08 at 09.04.17.png');
   })
   .map(([path, mod]: any) => ({
     src: mod.default,

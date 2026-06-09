@@ -153,7 +153,7 @@ const PROJECTS_DATA = [
       { date: "December 2030", title: "4th Launch: North Africa", text: "Flagoff in Saharawi Republic." },
       { date: "April 2031", title: "5th Launch: Central Africa", text: "Flagoff in Central African Republic." }
     ],
-    gallery: [maize2, maize3]
+    gallery: [maize1, maize2, maize3, s4, s7, s8, s9, s11]
   }
 ];
 
