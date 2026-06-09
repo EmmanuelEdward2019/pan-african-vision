@@ -22,6 +22,7 @@ import wk5 from "@/assets/workshop5.jpeg";
 import wk7 from "@/assets/workshop7.jpeg";
 import wk8 from "@/assets/workshop8.jpeg";
 import wk18 from "@/assets/workshop18.jpeg";
+import wk1 from "@/assets/workshop1.jpeg";
 import education1 from "@/assets/education 1.jpg";
 import maize1 from "@/assets/Maize Mill.png";
 import healthcare from "@/assets/healthcare.jpg";
@@ -351,6 +352,65 @@ function HomePage() {
         </div>
         <div className="mt-20">
           <MediaScrollTicker />
+        </div>
+      </section>
+
+      {/* SENSITIZATION HIGHLIGHTS */}
+      <section className="py-24 md:py-32 bg-white">
+        <div className="container-pa">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
+            <div className="max-w-2xl">
+              <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Observation Highlights</div>
+              <h2 className="mt-4 text-4xl md:text-5xl font-display text-balance">Sensitization & Field Operations</h2>
+            </div>
+            <Link to="/observation" className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors shrink-0">
+              See More Missions <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {/* Video Item */}
+            <div className="group rounded-2xl overflow-hidden bg-card border border-border flex flex-col shadow-sm hover:shadow-md transition-shadow">
+              <div className="aspect-video w-full bg-muted relative">
+                <iframe 
+                  className="absolute inset-0 w-full h-full"
+                  src="https://www.youtube.com/embed/GdtYTcQ2NUc" 
+                  title="PAWP Takes Campaign On PVC Collection To Nassarawa"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                  allowFullScreen
+                />
+              </div>
+              <div className="p-6 flex-1 flex flex-col">
+                <div className="text-xs font-semibold text-primary mb-2 uppercase tracking-wider">Video Campaign</div>
+                <h3 className="text-xl font-bold mb-2 line-clamp-2">PAWP Takes Campaign On PVC Collection To Nassarawa</h3>
+                <p className="text-muted-foreground text-sm flex-1">Watch our on-the-ground efforts driving PVC collection and voter sensitization in Nassarawa State.</p>
+              </div>
+            </div>
+
+            {/* Malawi Event */}
+            <div className="group rounded-2xl overflow-hidden bg-card border border-border flex flex-col shadow-sm hover:shadow-md transition-shadow">
+              <div className="relative h-48 sm:aspect-video overflow-hidden bg-muted">
+                <img src={wk1} alt="Malawi Workshop" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+              </div>
+              <div className="p-6 flex-1 flex flex-col">
+                <div className="text-xs font-semibold text-gold mb-2 uppercase tracking-wider">Sensitization Workshop</div>
+                <h3 className="text-xl font-bold mb-2">Sensitization Workshop in Lilongwe, Malawi</h3>
+                <p className="text-muted-foreground text-sm flex-1">In collaboration with the Malawi Electoral Commission, educating women leaders for peaceful electoral participation.</p>
+              </div>
+            </div>
+
+            {/* Owerri Event */}
+            <div className="group rounded-2xl overflow-hidden bg-card border border-border flex flex-col shadow-sm hover:shadow-md transition-shadow">
+              <div className="relative h-48 sm:aspect-video overflow-hidden bg-muted">
+                <img src={owerri1} alt="Owerri Sensitization" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+              </div>
+              <div className="p-6 flex-1 flex flex-col">
+                <div className="text-xs font-semibold text-gold mb-2 uppercase tracking-wider">Sensitization Drive</div>
+                <h3 className="text-xl font-bold mb-2">Sensitization Drive at World Bank Market, Owerri</h3>
+                <p className="text-muted-foreground text-sm flex-1">Massive voter education and PVC collection drive ahead of the 2023 Nigerian General Elections.</p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
