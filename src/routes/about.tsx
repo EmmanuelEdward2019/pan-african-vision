@@ -43,10 +43,12 @@ function AboutPage() {
           <div className="lg:col-span-4">
             <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Profile</div>
             <h2 className="mt-4 text-4xl font-display text-balance">A non-profit, continental institution.</h2>
+            {/* 
             <a href={profilePdf} download="PAWP_Profile.pdf" className="inline-flex items-center gap-2 mt-8 px-6 py-3 bg-gold text-gold-foreground font-semibold rounded-full hover:bg-orange-pa transition-colors shadow-sm">
               <Download className="h-4 w-4" />
               Download Profile
             </a>
+            */}
           </div>
           <div className="lg:col-span-8 space-y-6 text-lg leading-relaxed text-foreground/85">
             <p>
