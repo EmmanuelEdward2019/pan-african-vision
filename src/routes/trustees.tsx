@@ -66,7 +66,7 @@ function TrusteesPage() {
                     </div>
                   )}
                   <div className="absolute inset-x-0 bottom-0 p-6 bg-gradient-to-t from-black/90 to-transparent text-white">
-                    <div className="text-xs uppercase tracking-widest text-gold">{p.role}</div>
+                    <div className="text-xs uppercase tracking-widest text-gold font-bold">{p.role}</div>
                     <div className="mt-1 font-display text-2xl leading-tight">{p.name}</div>
                     <div className="text-sm text-white/70 mt-1">{p.country}</div>
                     {i === 2 && (
@@ -97,7 +97,7 @@ function TrusteesPage() {
                     </div>
                   )}
                   <div className="absolute inset-x-0 bottom-0 p-6 bg-gradient-to-t from-black/90 to-transparent text-white">
-                    <div className="text-xs uppercase tracking-widest text-gold">{p.role}</div>
+                    <div className="text-xs uppercase tracking-widest text-gold font-bold">{p.role}</div>
                     <div className="mt-1 font-display text-2xl leading-tight">{p.name}</div>
                   </div>
                 </div>
