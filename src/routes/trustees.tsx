@@ -1,5 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import founder from "@/assets/profile founder.jpeg";
+import candiceImg from "@/assets/Amb. Candice Solomons Public: Government Communications.jpeg";
+import florenceImg from "@/assets/MS FLORENCE MATJILA  OBSERVATION:ADVOCACY.jpeg";
+import thandoImg from "@/assets/MS THANDO POOTONA EVENT: BRANDS EXECUTIVE.jpeg";
 
 export const Route = createFileRoute("/trustees")({
   head: () => ({
@@ -25,9 +28,9 @@ const COUNCIL = [
 ];
 
 const EXECUTIVES = [
-  { name: "Amb. Candice Solomons", role: "Public/ Government Communication" },
-  { name: "Ms Florence Matjila", role: "Observations/ Advocacy" },
-  { name: "Ms Thando Pootona", role: "Event/Brands Executive" },
+  { name: "Amb. Candice Solomons", role: "Public/ Government Communication", image: candiceImg },
+  { name: "Ms Florence Matjila", role: "Observations/ Advocacy", image: florenceImg },
+  { name: "Ms Thando Pootona", role: "Event/Brands Executive", image: thandoImg },
   { name: "Dr Aaliyah Al Halawany", role: "Projects/Policy" },
   { name: "Mrs Nicole Ramazani", role: "Youth/ PWDs Executive" },
   { name: "Barr. (Mrs) Unyime Umoh", role: "Legal Adviser" },
@@ -84,10 +87,21 @@ function TrusteesPage() {
           <h2 className="text-2xl font-display mb-8">Managing Executives</h2>
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {EXECUTIVES.map((p) => (
-              <div key={p.name} className="rounded-2xl border border-border bg-card p-8 hover:-translate-y-1 transition-all">
-                <div className="text-xs uppercase tracking-widest text-gold font-semibold">{p.role}</div>
-                <div className="mt-2 font-display text-xl">{p.name}</div>
-              </div>
+              <article key={p.name} className="group rounded-3xl overflow-hidden border border-border bg-card hover:-translate-y-1 transition-all">
+                <div className="aspect-[4/5] relative overflow-hidden bg-gradient-royal">
+                  {p.image ? (
+                    <img src={p.image} alt={p.name} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+                  ) : (
+                    <div className="absolute inset-0 flex items-center justify-center text-white/30 font-display text-7xl">
+                      {p.name.split(" ").map(n => n[0]).slice(0, 2).join("")}
+                    </div>
+                  )}
+                  <div className="absolute inset-x-0 bottom-0 p-6 bg-gradient-to-t from-black/90 to-transparent text-white">
+                    <div className="text-xs uppercase tracking-widest text-gold">{p.role}</div>
+                    <div className="mt-1 font-display text-2xl leading-tight">{p.name}</div>
+                  </div>
+                </div>
+              </article>
             ))}
           </div>
         </div>
