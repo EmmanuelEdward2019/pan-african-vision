@@ -4,6 +4,7 @@ import democracy from "@/assets/democracy.jpg";
 import eventHeader from "@/assets/Event Header.jpeg";
 import { EventCarousel } from "@/components/event-carousel";
 import { EventCard } from "@/components/EventCard";
+import newEvent2026 from "@/assets/Pan African Event 2026.jpg.jpeg";
 import { Download, ChevronDown, ChevronUp, MapPin, Calendar, Image as ImageIcon } from "lucide-react";
 
 import pawaProgramPdf from "@/assets/PAWA LIBERIA AWARD PROGRAMME PAGINATION 2.pdf";
@@ -286,6 +287,26 @@ function EventsPage() {
                 <div className="mt-1 text-[10px] uppercase tracking-widest text-white/70">{x.l}</div>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Upcoming Event Flyer */}
+      <section className="py-20 bg-white">
+        <div className="container-pa">
+          <div className="max-w-4xl mx-auto">
+            <div className="text-center mb-10">
+              <div className="inline-flex items-center justify-center space-x-2 bg-primary/5 border border-primary/10 px-5 py-2 rounded-full mb-6">
+                <span className="relative flex h-3 w-3">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
+                </span>
+                <span className="text-xs uppercase tracking-[0.2em] text-primary font-bold">Featured Upcoming Event</span>
+              </div>
+            </div>
+            <div className="rounded-3xl overflow-hidden shadow-2xl border-8 border-white">
+              <img src={newEvent2026} alt="Pan African Event 2026" className="w-full h-auto object-contain" />
+            </div>
           </div>
         </div>
       </section>

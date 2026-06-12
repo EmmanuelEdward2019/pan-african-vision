@@ -24,6 +24,15 @@ const COUNCIL = [
   { name: "Prof. Lamiaa Mohsen", country: "Egypt" },
 ];
 
+const EXECUTIVES = [
+  { name: "Amb. Candice Solomons", role: "Public/ Government Communication" },
+  { name: "Ms Florence Matjila", role: "Observations/ Advocacy" },
+  { name: "Ms Thando Pootona", role: "Event/Brands Executive" },
+  { name: "Dr Aaliyah Al Halawany", role: "Projects/Policy" },
+  { name: "Mrs Nicole Ramazani", role: "Youth/ PWDs Executive" },
+  { name: "Barr. (Mrs) Unyime Umoh", role: "Legal Adviser" },
+];
+
 function TrusteesPage() {
   return (
     <>
@@ -71,6 +80,20 @@ function TrusteesPage() {
       </section>
 
       <section className="bg-secondary py-20">
+        <div className="container-pa">
+          <h2 className="text-2xl font-display mb-8">Managing Executives</h2>
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {EXECUTIVES.map((p) => (
+              <div key={p.name} className="rounded-2xl border border-border bg-card p-8 hover:-translate-y-1 transition-all">
+                <div className="text-xs uppercase tracking-widest text-gold font-semibold">{p.role}</div>
+                <div className="mt-2 font-display text-xl">{p.name}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="py-20">
         <div className="container-pa">
           <h2 className="text-2xl font-display mb-8">Advisory Council</h2>
           <div className="grid gap-6 md:grid-cols-3">

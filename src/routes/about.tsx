@@ -1,12 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { OrgansSection } from "@/components/organs-section";
 import hero from "@/assets/slider3.jpeg";
-import profilePdf from "@/assets/PAN AFRICAN WOMON PROJECT PROFILE B-1.pdf";
+import profilePdf from "@/assets/PAN AFRICAN WOMEN PROJECT.pdf";
 import slide4 from "@/assets/4.jpeg";
 import match7 from "@/assets/Match 7.jpeg";
 import wk5 from "@/assets/workshop5.jpeg";
 import wk7 from "@/assets/workshop7.jpeg";
-import { Download } from "lucide-react";
+import { Eye } from "lucide-react";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -43,12 +43,10 @@ function AboutPage() {
           <div className="lg:col-span-4">
             <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Profile</div>
             <h2 className="mt-4 text-4xl font-display text-balance">A non-profit, continental institution.</h2>
-            {/* 
-            <a href={profilePdf} download="PAWP_Profile.pdf" className="inline-flex items-center gap-2 mt-8 px-6 py-3 bg-gold text-gold-foreground font-semibold rounded-full hover:bg-orange-pa transition-colors shadow-sm">
-              <Download className="h-4 w-4" />
-              Download Profile
+            <a href={`${profilePdf}#toolbar=0&navpanes=0`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 mt-8 px-6 py-3 bg-gold text-gold-foreground font-semibold rounded-full hover:bg-orange-pa transition-colors shadow-sm">
+              <Eye className="h-4 w-4" />
+              View Profile
             </a>
-            */}
           </div>
           <div className="lg:col-span-8 space-y-6 text-lg leading-relaxed text-foreground/85">
             <p>
