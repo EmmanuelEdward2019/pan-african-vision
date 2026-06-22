@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import founder from "@/assets/profile founder.jpeg";
+import sibongileImg from "@/assets/WhatsApp Image 2026-06-16 at 11.44.15 AM.jpeg";
+import natashaImg from "@/assets/WhatsApp Image 2026-06-16 at 11.47.55 AM.jpeg";
 import candiceImg from "@/assets/Amb. Candice Solomons Public: Government Communications.jpeg";
 import florenceImg from "@/assets/MS FLORENCE MATJILA  OBSERVATION:ADVOCACY.jpeg";
 import thandoImg from "@/assets/MS THANDO POOTONA EVENT: BRANDS EXECUTIVE.jpeg";
@@ -15,10 +17,10 @@ export const Route = createFileRoute("/trustees")({
 });
 
 const BOARD = [
-  { name: "Mrs Sibongile Dumo", role: "Chairperson", country: "South Africa" },
+  { name: "Mrs Sibongile Dumo", role: "Chairperson", country: "South Africa", image: sibongileImg },
   { name: "Ms Nadine Bombile", role: "Vice Chairwoman", country: "DR Congo" },
-  { name: "Dr. (Mrs.) Eno Ben Udensi", role: "Head of Mission", country: "Nigeria" },
-  { name: "Mrs Natasha Shora", role: "Secretary General", country: "Kenya" },
+  { name: "Dr. (Mrs.) Eno Ben Udensi", role: "Head of Mission", country: "Nigeria", image: founder },
+  { name: "Mrs Natasha Shora", role: "Secretary General", country: "Kenya", image: natashaImg },
   { name: "Dr Amal Al Hassan", role: "Trustee", country: "Sudan" },
 ];
 
@@ -58,8 +60,8 @@ function TrusteesPage() {
             {BOARD.map((p, i) => (
               <article key={p.name} className="group rounded-3xl overflow-hidden border border-border bg-card hover:-translate-y-1 transition-all">
                 <div className="aspect-[4/5] relative overflow-hidden bg-gradient-royal">
-                  {i === 2 ? (
-                    <img src={founder} alt={p.name} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+                  {p.image ? (
+                    <img src={p.image} alt={p.name} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
                   ) : (
                     <div className="absolute inset-0 flex items-center justify-center text-white/30 font-display text-7xl">
                       {p.name.split(" ").map(n => n[0]).slice(0, 2).join("")}
