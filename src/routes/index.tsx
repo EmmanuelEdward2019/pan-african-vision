@@ -31,6 +31,7 @@ import maternityCenter2 from "@/assets/maternity Center2.jpeg";
 import africaMap from "@/assets/Pan African.png";
 import { OrgansSection } from "@/components/organs-section";
 import { EventCarousel } from "@/components/event-carousel";
+import { AS_SEEN_ON, WOMEN_VOTERS_PHOTOS } from "@/lib/news";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -42,7 +43,16 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
-const SLIDES = [
+type Slide = { image: string; eyebrow: string; title: string; text: string; cta?: { label: string; to: string } };
+
+const SLIDES: Slide[] = [
+  {
+    image: WOMEN_VOTERS_PHOTOS.groupOnStage,
+    eyebrow: "Nigeria 2027 · Our Voice, Our Vote, Our Future",
+    title: "20 Million Women\nVoters Drive.",
+    text: "Mobilising, educating and empowering 20 million Nigerian women to collect their PVCs and vote in the 2027 General Elections.",
+    cta: { label: "Read the Story", to: "/news/20-million-women-voters-drive" },
+  },
   {
     image: wk7,
     eyebrow: "Education & Awareness",
@@ -197,8 +207,8 @@ function HomePage() {
             </h1>
             <p className="mt-6 max-w-2xl text-lg md:text-xl text-white/85 text-pretty hidden md:block">{current.text}</p>
             <div className="mt-10 flex flex-wrap items-center gap-4">
-              <Link to="/about" className="group inline-flex items-center gap-2 rounded-full bg-gold px-7 py-3.5 text-sm font-semibold text-gold-foreground hover:bg-white transition-colors">
-                Discover Our Mission
+              <Link to={current.cta?.to ?? "/about"} className="group inline-flex items-center gap-2 rounded-full bg-gold px-7 py-3.5 text-sm font-semibold text-gold-foreground hover:bg-white transition-colors">
+                {current.cta?.label ?? "Discover Our Mission"}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
               <Link to="/projects" className="hidden md:inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/5 backdrop-blur px-7 py-3.5 text-sm font-semibold text-white hover:bg-white/15">
@@ -227,6 +237,44 @@ function HomePage() {
               <span>{String(SLIDES.length).padStart(2, "0")}</span>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* FEATURED: 20 MILLION WOMEN VOTERS DRIVE */}
+      <section className="bg-primary text-white">
+        <div className="container-pa grid gap-10 py-16 md:py-20 lg:grid-cols-12 items-center">
+          <div className="lg:col-span-7">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="rounded-full bg-green-pa px-3 py-1 text-xs font-bold uppercase tracking-widest">Featured News</span>
+              <span className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Nigeria 2027 General Elections</span>
+            </div>
+            <h2 className="mt-5 text-4xl md:text-5xl lg:text-6xl font-display leading-[1.02] text-balance">
+              20 Million Women Voters Drive <span className="italic text-gold">launched in Abuja.</span>
+            </h2>
+            <p className="mt-6 max-w-2xl text-lg text-white/80">
+              Our nationwide campaign to get 20 million Nigerian women to collect their PVCs and vote — across all 36 states, the FCT,
+              774 LGAs and over 8,800 wards, from November 2026 to February 2027.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-x-3 gap-y-1 text-sm text-white/60">
+              <span className="uppercase tracking-widest text-xs font-semibold text-white/50 mr-1 self-center">As seen on</span>
+              {AS_SEEN_ON.map((o, i) => (
+                <span key={o}>{o}{i < AS_SEEN_ON.length - 1 ? " ·" : ""}</span>
+              ))}
+            </div>
+            <div className="mt-8 flex flex-wrap gap-4">
+              <Link to="/news/20-million-women-voters-drive" className="group inline-flex items-center gap-2 rounded-full bg-gold px-7 py-3.5 text-sm font-semibold text-gold-foreground hover:bg-white transition-colors">
+                Read the full story <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </Link>
+              <a href="/news/20-million-women-voters-drive#media" className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/5 px-7 py-3.5 text-sm font-semibold hover:bg-white/15">
+                Watch the TV coverage
+              </a>
+            </div>
+          </div>
+          <Link to="/news/20-million-women-voters-drive" className="lg:col-span-5 grid grid-cols-2 gap-3">
+            <img src={WOMEN_VOTERS_PHOTOS.stageAddress} alt="" className="col-span-2 aspect-[16/10] w-full rounded-2xl object-cover" loading="lazy" />
+            <img src={WOMEN_VOTERS_PHOTOS.capsAudience} alt="" className="aspect-[4/3] w-full rounded-2xl object-cover" loading="lazy" />
+            <img src={WOMEN_VOTERS_PHOTOS.pvcBanner} alt="" className="aspect-[4/3] w-full rounded-2xl object-cover" loading="lazy" />
+          </Link>
         </div>
       </section>
 

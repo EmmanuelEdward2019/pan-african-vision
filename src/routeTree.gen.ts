@@ -9,81 +9,28 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as TrusteesRouteImport } from './routes/trustees'
-import { Route as RegisterRouteImport } from './routes/register'
-import { Route as ProjectsRouteImport } from './routes/projects'
-import { Route as ObservationRouteImport } from './routes/observation'
-import { Route as GalleryRouteImport } from './routes/gallery'
-import { Route as EventsRouteImport } from './routes/events'
-import { Route as EnoBenUdensiRouteImport } from './routes/eno-ben-udensi'
-import { Route as DonateRouteImport } from './routes/donate'
-import { Route as DirectoryRouteImport } from './routes/directory'
-import { Route as ContactRouteImport } from './routes/contact'
-import { Route as BlogRouteImport } from './routes/blog'
-import { Route as AdminRouteImport } from './routes/admin'
-import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as OrgansSlugRouteImport } from './routes/organs.$slug'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as BlogRouteImport } from './routes/blog'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as DirectoryRouteImport } from './routes/directory'
+import { Route as DonateRouteImport } from './routes/donate'
+import { Route as EnoBenUdensiRouteImport } from './routes/eno-ben-udensi'
+import { Route as EventsRouteImport } from './routes/events'
+import { Route as GalleryRouteImport } from './routes/gallery'
+import { Route as ObservationRouteImport } from './routes/observation'
+import { Route as ProjectsRouteImport } from './routes/projects'
+import { Route as RegisterRouteImport } from './routes/register'
+import { Route as TrusteesRouteImport } from './routes/trustees'
 import { Route as DirectoryIdRouteImport } from './routes/directory.$id'
+import { Route as NewsIndexRouteImport } from './routes/news.index'
+import { Route as News20MillionWomenVotersDriveRouteImport } from './routes/news.20-million-women-voters-drive'
+import { Route as OrgansSlugRouteImport } from './routes/organs.$slug'
 
-const TrusteesRoute = TrusteesRouteImport.update({
-  id: '/trustees',
-  path: '/trustees',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RegisterRoute = RegisterRouteImport.update({
-  id: '/register',
-  path: '/register',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProjectsRoute = ProjectsRouteImport.update({
-  id: '/projects',
-  path: '/projects',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ObservationRoute = ObservationRouteImport.update({
-  id: '/observation',
-  path: '/observation',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GalleryRoute = GalleryRouteImport.update({
-  id: '/gallery',
-  path: '/gallery',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EventsRoute = EventsRouteImport.update({
-  id: '/events',
-  path: '/events',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EnoBenUdensiRoute = EnoBenUdensiRouteImport.update({
-  id: '/eno-ben-udensi',
-  path: '/eno-ben-udensi',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DonateRoute = DonateRouteImport.update({
-  id: '/donate',
-  path: '/donate',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DirectoryRoute = DirectoryRouteImport.update({
-  id: '/directory',
-  path: '/directory',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ContactRoute = ContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BlogRoute = BlogRouteImport.update({
-  id: '/blog',
-  path: '/blog',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -91,20 +38,86 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
-const OrgansSlugRoute = OrgansSlugRouteImport.update({
-  id: '/organs/$slug',
-  path: '/organs/$slug',
+const BlogRoute = BlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DirectoryRoute = DirectoryRouteImport.update({
+  id: '/directory',
+  path: '/directory',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DonateRoute = DonateRouteImport.update({
+  id: '/donate',
+  path: '/donate',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EnoBenUdensiRoute = EnoBenUdensiRouteImport.update({
+  id: '/eno-ben-udensi',
+  path: '/eno-ben-udensi',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventsRoute = EventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GalleryRoute = GalleryRouteImport.update({
+  id: '/gallery',
+  path: '/gallery',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ObservationRoute = ObservationRouteImport.update({
+  id: '/observation',
+  path: '/observation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsRoute = ProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrusteesRoute = TrusteesRouteImport.update({
+  id: '/trustees',
+  path: '/trustees',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DirectoryIdRoute = DirectoryIdRouteImport.update({
   id: '/$id',
   path: '/$id',
   getParentRoute: () => DirectoryRoute,
+} as any)
+const NewsIndexRoute = NewsIndexRouteImport.update({
+  id: '/news/',
+  path: '/news/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const News20MillionWomenVotersDriveRoute =
+  News20MillionWomenVotersDriveRouteImport.update({
+    id: '/news/20-million-women-voters-drive',
+    path: '/news/20-million-women-voters-drive',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const OrgansSlugRoute = OrgansSlugRouteImport.update({
+  id: '/organs/$slug',
+  path: '/organs/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -123,7 +136,9 @@ export interface FileRoutesByFullPath {
   '/register': typeof RegisterRoute
   '/trustees': typeof TrusteesRoute
   '/directory/$id': typeof DirectoryIdRoute
+  '/news/20-million-women-voters-drive': typeof News20MillionWomenVotersDriveRoute
   '/organs/$slug': typeof OrgansSlugRoute
+  '/news/': typeof NewsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -141,7 +156,9 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/trustees': typeof TrusteesRoute
   '/directory/$id': typeof DirectoryIdRoute
+  '/news/20-million-women-voters-drive': typeof News20MillionWomenVotersDriveRoute
   '/organs/$slug': typeof OrgansSlugRoute
+  '/news': typeof NewsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -160,7 +177,9 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/trustees': typeof TrusteesRoute
   '/directory/$id': typeof DirectoryIdRoute
+  '/news/20-million-women-voters-drive': typeof News20MillionWomenVotersDriveRoute
   '/organs/$slug': typeof OrgansSlugRoute
+  '/news/': typeof NewsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -180,7 +199,9 @@ export interface FileRouteTypes {
     | '/register'
     | '/trustees'
     | '/directory/$id'
+    | '/news/20-million-women-voters-drive'
     | '/organs/$slug'
+    | '/news/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -198,7 +219,9 @@ export interface FileRouteTypes {
     | '/register'
     | '/trustees'
     | '/directory/$id'
+    | '/news/20-million-women-voters-drive'
     | '/organs/$slug'
+    | '/news'
   id:
     | '__root__'
     | '/'
@@ -216,7 +239,9 @@ export interface FileRouteTypes {
     | '/register'
     | '/trustees'
     | '/directory/$id'
+    | '/news/20-million-women-voters-drive'
     | '/organs/$slug'
+    | '/news/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -234,93 +259,18 @@ export interface RootRouteChildren {
   ProjectsRoute: typeof ProjectsRoute
   RegisterRoute: typeof RegisterRoute
   TrusteesRoute: typeof TrusteesRoute
+  News20MillionWomenVotersDriveRoute: typeof News20MillionWomenVotersDriveRoute
   OrgansSlugRoute: typeof OrgansSlugRoute
+  NewsIndexRoute: typeof NewsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/trustees': {
-      id: '/trustees'
-      path: '/trustees'
-      fullPath: '/trustees'
-      preLoaderRoute: typeof TrusteesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/register': {
-      id: '/register'
-      path: '/register'
-      fullPath: '/register'
-      preLoaderRoute: typeof RegisterRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/projects': {
-      id: '/projects'
-      path: '/projects'
-      fullPath: '/projects'
-      preLoaderRoute: typeof ProjectsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/observation': {
-      id: '/observation'
-      path: '/observation'
-      fullPath: '/observation'
-      preLoaderRoute: typeof ObservationRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gallery': {
-      id: '/gallery'
-      path: '/gallery'
-      fullPath: '/gallery'
-      preLoaderRoute: typeof GalleryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/events': {
-      id: '/events'
-      path: '/events'
-      fullPath: '/events'
-      preLoaderRoute: typeof EventsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/eno-ben-udensi': {
-      id: '/eno-ben-udensi'
-      path: '/eno-ben-udensi'
-      fullPath: '/eno-ben-udensi'
-      preLoaderRoute: typeof EnoBenUdensiRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/donate': {
-      id: '/donate'
-      path: '/donate'
-      fullPath: '/donate'
-      preLoaderRoute: typeof DonateRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/directory': {
-      id: '/directory'
-      path: '/directory'
-      fullPath: '/directory'
-      preLoaderRoute: typeof DirectoryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contact': {
-      id: '/contact'
-      path: '/contact'
-      fullPath: '/contact'
-      preLoaderRoute: typeof ContactRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/blog': {
-      id: '/blog'
-      path: '/blog'
-      fullPath: '/blog'
-      preLoaderRoute: typeof BlogRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -330,18 +280,88 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/organs/$slug': {
-      id: '/organs/$slug'
-      path: '/organs/$slug'
-      fullPath: '/organs/$slug'
-      preLoaderRoute: typeof OrgansSlugRouteImport
+    '/blog': {
+      id: '/blog'
+      path: '/blog'
+      fullPath: '/blog'
+      preLoaderRoute: typeof BlogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/directory': {
+      id: '/directory'
+      path: '/directory'
+      fullPath: '/directory'
+      preLoaderRoute: typeof DirectoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/donate': {
+      id: '/donate'
+      path: '/donate'
+      fullPath: '/donate'
+      preLoaderRoute: typeof DonateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/eno-ben-udensi': {
+      id: '/eno-ben-udensi'
+      path: '/eno-ben-udensi'
+      fullPath: '/eno-ben-udensi'
+      preLoaderRoute: typeof EnoBenUdensiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/events': {
+      id: '/events'
+      path: '/events'
+      fullPath: '/events'
+      preLoaderRoute: typeof EventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gallery': {
+      id: '/gallery'
+      path: '/gallery'
+      fullPath: '/gallery'
+      preLoaderRoute: typeof GalleryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/observation': {
+      id: '/observation'
+      path: '/observation'
+      fullPath: '/observation'
+      preLoaderRoute: typeof ObservationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects': {
+      id: '/projects'
+      path: '/projects'
+      fullPath: '/projects'
+      preLoaderRoute: typeof ProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trustees': {
+      id: '/trustees'
+      path: '/trustees'
+      fullPath: '/trustees'
+      preLoaderRoute: typeof TrusteesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/directory/$id': {
@@ -350,6 +370,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/directory/$id'
       preLoaderRoute: typeof DirectoryIdRouteImport
       parentRoute: typeof DirectoryRoute
+    }
+    '/news/': {
+      id: '/news/'
+      path: '/news'
+      fullPath: '/news/'
+      preLoaderRoute: typeof NewsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/news/20-million-women-voters-drive': {
+      id: '/news/20-million-women-voters-drive'
+      path: '/news/20-million-women-voters-drive'
+      fullPath: '/news/20-million-women-voters-drive'
+      preLoaderRoute: typeof News20MillionWomenVotersDriveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/organs/$slug': {
+      id: '/organs/$slug'
+      path: '/organs/$slug'
+      fullPath: '/organs/$slug'
+      preLoaderRoute: typeof OrgansSlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -381,7 +422,9 @@ const rootRouteChildren: RootRouteChildren = {
   ProjectsRoute: ProjectsRoute,
   RegisterRoute: RegisterRoute,
   TrusteesRoute: TrusteesRoute,
+  News20MillionWomenVotersDriveRoute: News20MillionWomenVotersDriveRoute,
   OrgansSlugRoute: OrgansSlugRoute,
+  NewsIndexRoute: NewsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

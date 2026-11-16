@@ -11,11 +11,12 @@ export const Route = createFileRoute("/gallery")({
   component: GalleryPage,
 });
 
-const CATEGORIES = ["All", "Events", "Projects", "Observation", "Workshops / Advocacy", "Awards", "Others"];
+const CATEGORIES = ["All", "20M Women Voters Drive", "Events", "Projects", "Observation", "Workshops / Advocacy", "Awards", "Others"];
 
 function getCategoryAndCaption(path: string): { category: string, caption: string } {
   const p = path.toLowerCase();
   
+  if (p.includes('/20m-')) return { category: '20M Women Voters Drive', caption: p.includes('speaker') ? 'Speakers at the unveiling, Abuja 2026' : 'Unveiling of the 20 Million Women Voters Drive, Abuja 2026' };
   if (p.includes('event')) return { category: 'Events', caption: 'Pan African Women Projects Event' };
   if (p.includes('project') || p.includes('maternity') || p.includes('maize') || p.includes('health') || p.includes('education') || p.includes('screenshot')) return { category: 'Projects', caption: 'Pan African Women Projects Initiative' };
   if (p.includes('election') || p.includes('botswana') || p.includes('malawi') || p.includes('shagari') || p.includes('owerri') || p.includes('itam') || p.includes('observe') || p.includes('/ed')) return { category: 'Observation', caption: 'Field Observation Mission' };

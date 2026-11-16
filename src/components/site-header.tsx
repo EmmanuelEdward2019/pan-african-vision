@@ -17,6 +17,7 @@ const nav = [
   },
   { label: "Projects", to: "/projects" },
   { label: "Events", to: "/events" },
+  { label: "News", to: "/news" },
   { label: "Observation Mission", to: "/observation" },
   { label: "Gallery", to: "/gallery" },
 
@@ -46,7 +47,7 @@ export function SiteHeader() {
           <img src={logo} alt="Pan African Women Projects" className="h-14 w-auto object-contain" />
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-7">
+        <nav className="hidden lg:flex items-center gap-5 xl:gap-7">
           {nav.map((item) => {
             const active = pathname === item.to || (item.to !== "/" && pathname.startsWith(item.to));
             const textColor = "text-foreground";
