@@ -21,7 +21,7 @@ import { slugify } from "@/lib/slug";
 import { MediaLibraryModal, type MediaItem } from "./media-library";
 
 const SITE = "https://www.panafricanwomenprojects.org";
-const DEFAULT_CATEGORIES = ["Democracy", "Education", "Health", "Empowerment", "Advocacy", "News", "Events"];
+const DEFAULT_CATEGORIES = ["News", "Press Release", "Blog", "Opinion", "Democracy", "Education", "Health", "Empowerment", "Advocacy", "Events"];
 
 type EditorState = {
   id?: string;
@@ -273,7 +273,7 @@ export function PostEditor({
             <Eye className="h-4 w-4" /> Preview
           </button>
           {state.status === "published" && !scheduled && state.id && !dirty && (
-            <a href={`/blog/${state.slug}`} target="_blank" rel="noreferrer" className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold hover:bg-slate-50">View post</a>
+            <a href={`/news/${state.slug}`} target="_blank" rel="noreferrer" className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold hover:bg-slate-50">View post</a>
           )}
           <button
             type="button"
@@ -544,7 +544,7 @@ function PermalinkEditor({ slug, onChange }: { slug: string; onChange: (s: strin
   return (
     <div className="mt-2 flex flex-wrap items-center gap-1 text-sm text-slate-500">
       <span>Permalink:</span>
-      <span className="text-slate-400">panafricanwomenprojects.org/blog/</span>
+      <span className="text-slate-400">panafricanwomenprojects.org/news/</span>
       {editing ? (
         <>
           <input
@@ -706,7 +706,7 @@ function PostSidebar({ state, update, categories, onPickFeatured, token, setNoti
           onChange={(e) => update({ excerpt: e.target.value })}
           rows={4}
           maxLength={600}
-          placeholder="Short summary shown on the blog page"
+          placeholder="Short summary shown on the News & Blog page"
           className={fieldClass}
         />
         <p className="text-xs text-slate-400">{state.excerpt.length}/600. Leave empty to use the start of the post.</p>
@@ -737,7 +737,7 @@ function SeoSidebar({ state, update, seo }: {
 }) {
   const seoTitle = effectiveSeoTitle(state);
   const description = effectiveMetaDescription(state);
-  const url = `${SITE}/blog/${state.slug || "your-post"}`;
+  const url = `${SITE}/news/${state.slug || "your-post"}`;
   return (
     <>
       <div className="flex items-center gap-3 border-b border-slate-200 px-5 py-4">
@@ -774,7 +774,7 @@ function SeoSidebar({ state, update, seo }: {
         <div>
           <p className={labelClass}>Google preview</p>
           <div className="rounded-xl border border-slate-200 p-3 font-[Arial,sans-serif]">
-            <p className="truncate text-xs text-slate-600">panafricanwomenprojects.org › blog › {state.slug || "…"}</p>
+            <p className="truncate text-xs text-slate-600">panafricanwomenprojects.org › news › {state.slug || "…"}</p>
             <p className="mt-1 text-[17px] leading-snug text-[#1a0dab] line-clamp-2">{seoTitle.length > SEO_TITLE_MAX ? `${seoTitle.slice(0, SEO_TITLE_MAX)}…` : seoTitle || "Post title"} | PAWP</p>
             <p className="mt-1 text-[13px] leading-snug text-slate-600 line-clamp-3">{description || "Add a meta description to control what appears here."}</p>
           </div>

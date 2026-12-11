@@ -27,6 +27,7 @@ import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as DirectoryIdRouteImport } from './routes/directory.$id'
 import { Route as NewsIndexRouteImport } from './routes/news.index'
+import { Route as NewsSlugRouteImport } from './routes/news.$slug'
 import { Route as News20MillionWomenVotersDriveRouteImport } from './routes/news.20-million-women-voters-drive'
 import { Route as OrgansSlugRouteImport } from './routes/organs.$slug'
 import { Route as ApiAdminUploadRouteImport } from './routes/api.admin.upload'
@@ -122,6 +123,11 @@ const NewsIndexRoute = NewsIndexRouteImport.update({
   path: '/news/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NewsSlugRoute = NewsSlugRouteImport.update({
+  id: '/news/$slug',
+  path: '/news/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const News20MillionWomenVotersDriveRoute =
   News20MillionWomenVotersDriveRouteImport.update({
     id: '/news/20-million-women-voters-drive',
@@ -161,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/trustees': typeof TrusteesRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/directory/$id': typeof DirectoryIdRoute
+  '/news/$slug': typeof NewsSlugRoute
   '/news/20-million-women-voters-drive': typeof News20MillionWomenVotersDriveRoute
   '/organs/$slug': typeof OrgansSlugRoute
   '/blog/': typeof BlogIndexRoute
@@ -185,6 +192,7 @@ export interface FileRoutesByTo {
   '/trustees': typeof TrusteesRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/directory/$id': typeof DirectoryIdRoute
+  '/news/$slug': typeof NewsSlugRoute
   '/news/20-million-women-voters-drive': typeof News20MillionWomenVotersDriveRoute
   '/organs/$slug': typeof OrgansSlugRoute
   '/blog': typeof BlogIndexRoute
@@ -210,6 +218,7 @@ export interface FileRoutesById {
   '/trustees': typeof TrusteesRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/directory/$id': typeof DirectoryIdRoute
+  '/news/$slug': typeof NewsSlugRoute
   '/news/20-million-women-voters-drive': typeof News20MillionWomenVotersDriveRoute
   '/organs/$slug': typeof OrgansSlugRoute
   '/blog/': typeof BlogIndexRoute
@@ -236,6 +245,7 @@ export interface FileRouteTypes {
     | '/trustees'
     | '/blog/$slug'
     | '/directory/$id'
+    | '/news/$slug'
     | '/news/20-million-women-voters-drive'
     | '/organs/$slug'
     | '/blog/'
@@ -260,6 +270,7 @@ export interface FileRouteTypes {
     | '/trustees'
     | '/blog/$slug'
     | '/directory/$id'
+    | '/news/$slug'
     | '/news/20-million-women-voters-drive'
     | '/organs/$slug'
     | '/blog'
@@ -284,6 +295,7 @@ export interface FileRouteTypes {
     | '/trustees'
     | '/blog/$slug'
     | '/directory/$id'
+    | '/news/$slug'
     | '/news/20-million-women-voters-drive'
     | '/organs/$slug'
     | '/blog/'
@@ -308,6 +320,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TrusteesRoute: typeof TrusteesRoute
   BlogSlugRoute: typeof BlogSlugRoute
+  NewsSlugRoute: typeof NewsSlugRoute
   News20MillionWomenVotersDriveRoute: typeof News20MillionWomenVotersDriveRoute
   OrgansSlugRoute: typeof OrgansSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
@@ -444,6 +457,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NewsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/news/$slug': {
+      id: '/news/$slug'
+      path: '/news/$slug'
+      fullPath: '/news/$slug'
+      preLoaderRoute: typeof NewsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/news/20-million-women-voters-drive': {
       id: '/news/20-million-women-voters-drive'
       path: '/news/20-million-women-voters-drive'
@@ -503,6 +523,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TrusteesRoute: TrusteesRoute,
   BlogSlugRoute: BlogSlugRoute,
+  NewsSlugRoute: NewsSlugRoute,
   News20MillionWomenVotersDriveRoute: News20MillionWomenVotersDriveRoute,
   OrgansSlugRoute: OrgansSlugRoute,
   BlogIndexRoute: BlogIndexRoute,

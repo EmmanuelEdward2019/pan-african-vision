@@ -93,13 +93,16 @@ export async function getPublishedPostBySlug(slug: string): Promise<Post | null>
   return row ? toPost(row) : null;
 }
 
+// Slugs already used by hand-built pages under /news.
+const RESERVED_POST_SLUGS = new Set(["20-million-women-voters-drive"]);
+
 async function uniqueSlug(base: string, excludeId?: string) {
   const sql = getSql();
   const rows = await sql`
     SELECT slug FROM posts
     WHERE (slug = ${base} OR slug LIKE ${base + "-%"}) AND (${excludeId ?? null}::bigint IS NULL OR id <> ${excludeId ?? null}::bigint)
   `;
-  const taken = new Set(rows.map((r) => r.slug as string));
+  const taken = new Set([...RESERVED_POST_SLUGS, ...rows.map((r) => r.slug as string)]);
   if (!taken.has(base)) return base;
   for (let i = 2; ; i++) if (!taken.has(`${base}-${i}`)) return `${base}-${i}`;
 }
@@ -334,7 +337,7 @@ async function uniqueEventSlug(base: string, excludeId?: string) {
     SELECT slug FROM events
     WHERE (slug = ${base} OR slug LIKE ${base + "-%"}) AND (${excludeId ?? null}::bigint IS NULL OR id <> ${excludeId ?? null}::bigint)
   `;
-  const taken = new Set(rows.map((r) => r.slug as string));
+  const taken = new Set([...RESERVED_POST_SLUGS, ...rows.map((r) => r.slug as string)]);
   if (!taken.has(base)) return base;
   for (let i = 2; ; i++) if (!taken.has(`${base}-${i}`)) return `${base}-${i}`;
 }

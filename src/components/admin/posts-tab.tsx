@@ -62,9 +62,9 @@ export function PostsTab({ token, startNew = false }: { token: string; startNew?
   if (status === "unauthorized") {
     return (
       <div>
-        <h1 className="text-2xl font-bold mb-8">Blog Posts</h1>
+        <h1 className="text-2xl font-bold mb-8">News & Blog</h1>
         <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-500">
-          Sign in with the server admin token (ADMIN_TOKEN) to manage blog posts.
+          Sign in with the server admin token (ADMIN_TOKEN) to manage News & Blog posts.
         </div>
       </div>
     );
@@ -73,7 +73,7 @@ export function PostsTab({ token, startNew = false }: { token: string; startNew?
   return (
     <div>
       <div className="flex items-center justify-between mb-8">
-        <h1 className="text-2xl font-bold">Blog Posts</h1>
+        <h1 className="text-2xl font-bold">News & Blog</h1>
         <button onClick={() => setEditing(null)} className="inline-flex items-center gap-2 bg-primary text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors">
           <Plus className="h-4 w-4" /> Add New Post
         </button>
@@ -132,7 +132,7 @@ export function PostsTab({ token, startNew = false }: { token: string; startNew?
                   </td>
                   <td className="px-6 py-3 text-right whitespace-nowrap">
                     {st === "Published" && (
-                      <a href={`/blog/${p.slug}`} target="_blank" rel="noreferrer" title="View" className="inline-flex p-2 hover:bg-slate-100 rounded-lg"><ExternalLink className="h-4 w-4 text-slate-500" /></a>
+                      <a href={`/news/${p.slug}`} target="_blank" rel="noreferrer" title="View" className="inline-flex p-2 hover:bg-slate-100 rounded-lg"><ExternalLink className="h-4 w-4 text-slate-500" /></a>
                     )}
                     <button onClick={() => setEditing(p.id)} title="Edit" className="p-2 hover:bg-slate-100 rounded-lg"><Pencil className="h-4 w-4 text-slate-500" /></button>
                     <button onClick={() => remove(p)} title="Delete" className="p-2 hover:bg-red-50 rounded-lg"><Trash2 className="h-4 w-4 text-red-500" /></button>

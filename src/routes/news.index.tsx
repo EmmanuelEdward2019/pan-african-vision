@@ -1,28 +1,65 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
 import { ArrowRight, Calendar, MapPin, PlayCircle } from "lucide-react";
 import { AS_SEEN_ON, NEWS_POSTS, WOMEN_VOTERS_MEDIA, WOMEN_VOTERS_PHOTOS } from "@/lib/news";
+import { getPublishedPosts } from "@/lib/api/blog.functions";
+import fallbackImage from "@/assets/empowerment.jpg";
+
+const SITE = "https://www.panafricanwomenprojects.org";
+const TITLE = "News & Blog — Pan African Women Projects";
+const DESCRIPTION =
+  "Latest news, campaigns, stories and media coverage from Pan African Women Projects — on women's leadership, democracy, education and development across Africa.";
 
 export const Route = createFileRoute("/news/")({
+  loader: () => getPublishedPosts(),
   head: () => ({
     meta: [
-      { title: "News — Pan African Women Projects" },
-      { name: "description", content: "Latest news, campaigns and media coverage from Pan African Women Projects." },
+      { title: TITLE },
+      { name: "description", content: DESCRIPTION },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESCRIPTION },
+      { property: "og:url", content: `${SITE}/news` },
+      { property: "og:image", content: WOMEN_VOTERS_PHOTOS.groupOnStage },
     ],
+    links: [{ rel: "canonical", href: `${SITE}/news` }],
   }),
   component: NewsPage,
 });
 
+type StoryCard = { key: string; slug: string; img: string; imgAlt: string; cat: string; date: string; title: string; excerpt: string };
+
 function NewsPage() {
+  const posts = Route.useLoaderData();
   const featured = NEWS_POSTS.find((p) => p.featured) ?? NEWS_POSTS[0];
   const rest = NEWS_POSTS.filter((p) => p !== featured);
+
+  const stories: StoryCard[] = useMemo(
+    () => [
+      ...posts.map((p) => ({
+        key: p.id,
+        slug: p.slug,
+        img: p.featuredImage || fallbackImage,
+        imgAlt: p.featuredImageAlt,
+        cat: p.category || "News",
+        date: new Date(p.publishedAt ?? p.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Lagos" }),
+        title: p.title,
+        excerpt: p.excerpt || p.metaDescription,
+      })),
+      ...rest.map((p) => ({ key: p.slug, slug: p.slug, img: p.image, imgAlt: "", cat: p.category, date: p.date, title: p.title, excerpt: p.excerpt })),
+    ],
+    [posts, rest],
+  );
+  const categories = useMemo(() => [...new Set(stories.map((s) => s.cat))].sort(), [stories]);
+  const [category, setCategory] = useState("All");
+  const shown = category === "All" ? stories : stories.filter((s) => s.cat === category);
 
   return (
     <>
       <section className="pt-40 pb-12 bg-secondary">
         <div className="container-pa">
-          <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Newsroom</div>
+          <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">News & Blog</div>
           <h1 className="mt-4 text-5xl md:text-7xl font-display leading-[1] max-w-4xl text-balance">
-            News & <span className="italic text-primary">press coverage.</span>
+            News, stories & <span className="italic text-primary">press coverage.</span>
           </h1>
         </div>
       </section>
@@ -69,20 +106,51 @@ function NewsPage() {
         </div>
       </section>
 
-      {rest.length > 0 && (
-        <section className="pb-24">
-          <div className="container-pa grid gap-10 md:grid-cols-2 lg:grid-cols-3">
-            {rest.map((p) => (
-              <article key={p.slug}>
-                <img src={p.image} alt="" className="w-full aspect-[4/3] rounded-2xl object-cover" loading="lazy" />
-                <div className="mt-5 text-xs uppercase tracking-widest text-gold font-semibold">{p.category} · {p.date}</div>
-                <h3 className="mt-2 text-xl font-display leading-snug">{p.title}</h3>
-                <p className="mt-2 text-sm text-muted-foreground">{p.excerpt}</p>
-              </article>
-            ))}
+      <section className="pb-24">
+        <div className="container-pa">
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between mb-10">
+            <div>
+              <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Latest</div>
+              <h2 className="mt-3 text-4xl md:text-5xl font-display text-primary">Stories & updates</h2>
+            </div>
+            {categories.length > 1 && (
+              <div className="flex flex-wrap gap-2">
+                {["All", ...categories].map((c) => (
+                  <button
+                    key={c}
+                    onClick={() => setCategory(c)}
+                    className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${category === c ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground hover:bg-primary/10"}`}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
-        </section>
-      )}
+
+          {shown.length === 0 ? (
+            <div className="rounded-3xl border border-dashed border-border bg-secondary/40 px-6 py-14 text-center">
+              <p className="font-display text-2xl text-primary">New stories are on the way</p>
+              <p className="mt-2 text-muted-foreground">Updates from our projects, events and observation missions will appear here.</p>
+            </div>
+          ) : (
+            <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-3">
+              {shown.map((p) => (
+                <article key={p.key} className="group">
+                  <Link to="/news/$slug" params={{ slug: p.slug }} className="block">
+                    <div className="overflow-hidden rounded-2xl">
+                      <img src={p.img} alt={p.imgAlt} className="w-full aspect-[4/3] object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+                    </div>
+                    <div className="mt-5 text-xs uppercase tracking-widest text-gold font-semibold">{p.cat} · {p.date}</div>
+                    <h3 className="mt-2 text-xl font-display leading-snug group-hover:text-primary transition-colors">{p.title}</h3>
+                    {p.excerpt && <p className="mt-2 text-sm text-muted-foreground line-clamp-3">{p.excerpt}</p>}
+                  </Link>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
 
       <section className="pb-24">
         <div className="container-pa grid gap-4 grid-cols-2 md:grid-cols-4">

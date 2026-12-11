@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { listPublishedPosts } from "@/lib/cms-db.server";
 import { ORGANS } from "@/lib/organs";
 
-// XML sitemap for search engines, including every published blog post.
+// XML sitemap for search engines, including every published News & Blog post.
 const SITE = "https://www.panafricanwomenprojects.org";
 
 const STATIC_PAGES: { path: string; priority: string; changefreq: string }[] = [
@@ -11,9 +11,8 @@ const STATIC_PAGES: { path: string; priority: string; changefreq: string }[] = [
   { path: "/about", priority: "0.8", changefreq: "monthly" },
   { path: "/projects", priority: "0.8", changefreq: "monthly" },
   { path: "/events", priority: "0.8", changefreq: "weekly" },
-  { path: "/news", priority: "0.8", changefreq: "weekly" },
+  { path: "/news", priority: "0.9", changefreq: "daily" },
   { path: "/news/20-million-women-voters-drive", priority: "0.8", changefreq: "monthly" },
-  { path: "/blog", priority: "0.9", changefreq: "daily" },
   { path: "/observation", priority: "0.7", changefreq: "monthly" },
   { path: "/gallery", priority: "0.6", changefreq: "monthly" },
   { path: "/trustees", priority: "0.6", changefreq: "yearly" },
@@ -53,7 +52,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           ...STATIC_PAGES.map((p) => urlEntry(`${SITE}${p.path}`, p)),
           ...ORGANS.map((o) => urlEntry(`${SITE}/organs/${o.slug}`, { changefreq: "yearly", priority: "0.5" })),
           ...posts.map((p) =>
-            urlEntry(`${SITE}/blog/${p.slug}`, { lastmod: p.updatedAt.slice(0, 10), changefreq: "monthly", priority: "0.7" }),
+            urlEntry(`${SITE}/news/${p.slug}`, { lastmod: p.updatedAt.slice(0, 10), changefreq: "monthly", priority: "0.7" }),
           ),
         ];
         const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join("\n")}\n</urlset>\n`;

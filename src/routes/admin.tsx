@@ -129,7 +129,7 @@ function LoginScreen({ inputToken, setInputToken, error, checking, onSubmit }: {
 type Tab = "overview" | "blog" | "media" | "events" | "submissions" | "donations";
 const TABS: { key: Tab; label: string; icon: typeof FileText }[] = [
   { key: "overview", label: "Overview", icon: LayoutDashboard },
-  { key: "blog", label: "Blog Posts", icon: FileText },
+  { key: "blog", label: "News & Blog", icon: FileText },
   { key: "media", label: "Media Library", icon: Images },
   { key: "events", label: "Events", icon: CalendarDays },
   { key: "submissions", label: "Submissions", icon: Inbox },
