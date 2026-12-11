@@ -42,6 +42,7 @@ export interface Donation {
   currency: string;
   donationType: string;
   date: string;
+  reference?: string;
 }
 
 // ─── Keys ───
