@@ -9,7 +9,7 @@ const tokenInput = z.object({ token: z.string().min(1).max(500) });
 // Checks a token against the server-held ADMIN_TOKEN env var.
 export const verifyAdminToken = createServerFn({ method: "POST" })
   .inputValidator(tokenInput)
-  .handler(async ({ data }) => ({ valid: isServerAdminToken(data.token) }));
+  .handler(async ({ data }) => ({ valid: isServerAdminToken(data.token, { logFailure: true }) }));
 
 // Donation records from the database. Only for the server admin token.
 export const getAdminDonations = createServerFn({ method: "POST" })
