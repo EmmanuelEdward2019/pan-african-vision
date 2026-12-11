@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Mail, MapPin, Phone, Facebook, Twitter, Instagram, Youtube } from "lucide-react";
-import { saveSubmission } from "@/lib/admin-store";
+import { Mail, MapPin, Phone, Facebook, Twitter, Instagram, Youtube, CheckCircle2, Loader2 } from "lucide-react";
+import { submitContactForm } from "@/lib/api/forms.functions";
 import wk8 from "@/assets/workshop8.jpeg";
 
 export const Route = createFileRoute("/contact")({
@@ -31,39 +31,7 @@ function ContactPage() {
       <section className="py-20">
         <div className="container-pa grid gap-12 lg:grid-cols-12">
           {/* Form */}
-          <form className="lg:col-span-7 rounded-3xl border border-border bg-card p-10 space-y-6" onSubmit={(e) => {
-            e.preventDefault();
-            const fd = new FormData(e.currentTarget);
-            const name = (fd.get("name") as string) || "";
-            const email = (fd.get("email") as string) || "";
-            const org = (fd.get("org") as string) || "";
-            const subject = (fd.get("subject") as string) || "";
-            saveSubmission({
-              type: "contact",
-              name,
-              email,
-              date: new Date().toISOString(),
-              details: { organization: org, subject },
-            });
-            alert("Thank you — we'll be in touch shortly.");
-            e.currentTarget.reset();
-          }}>
-            <h2 className="text-2xl font-display">Send us a message</h2>
-            <div className="grid gap-6 md:grid-cols-2">
-              <Field label="Full name" name="name" />
-              <Field label="Email address" name="email" type="email" />
-              <Field label="Organization" name="org" />
-              <Field label="Subject" name="subject" />
-            </div>
-            <div>
-              <label className="text-xs uppercase tracking-widest text-muted-foreground font-semibold">Message</label>
-              <textarea rows={6} required className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" />
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <button type="submit" className="rounded-full bg-primary px-8 py-3.5 font-semibold text-primary-foreground hover:bg-gold hover:text-gold-foreground transition-colors">Send Message</button>
-              <button type="button" className="rounded-full border border-border px-8 py-3.5 font-semibold hover:bg-secondary">Partnership Enquiry</button>
-            </div>
-          </form>
+          <ContactForm />
 
           {/* Offices */}
           <div className="lg:col-span-5 space-y-6">
@@ -121,11 +89,101 @@ function ContactPage() {
   );
 }
 
-function Field({ label, name, type = "text" }: { label: string; name: string; type?: string }) {
+function ContactForm() {
+  const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
+  const [error, setError] = useState<string | null>(null);
+
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formEl = e.currentTarget;
+    const fd = new FormData(formEl);
+    const get = (k: string) => ((fd.get(k) as string) || "").trim();
+    setError(null);
+    setStatus("sending");
+    try {
+      const res = await submitContactForm({
+        data: {
+          name: get("name"),
+          email: get("email"),
+          organization: get("org"),
+          subject: get("subject"),
+          message: get("message"),
+          website: get("website"),
+        },
+      });
+      if (!res.ok) {
+        setError(res.message);
+        setStatus("idle");
+        return;
+      }
+      formEl.reset();
+      setStatus("sent");
+    } catch {
+      setError("Please check your details and try again.");
+      setStatus("idle");
+    }
+  };
+
+  if (status === "sent") {
+    return (
+      <div className="lg:col-span-7 rounded-3xl border border-border bg-card p-10 flex flex-col items-center justify-center text-center">
+        <CheckCircle2 className="h-14 w-14 text-green-500 mb-5" />
+        <h2 className="text-2xl font-display">Thank you, your message has been sent.</h2>
+        <p className="mt-3 text-muted-foreground max-w-md">
+          We've emailed you a confirmation and our team will get back to you as soon as possible.
+        </p>
+        <button type="button" onClick={() => setStatus("idle")} className="mt-8 rounded-full border border-border px-8 py-3 font-semibold hover:bg-secondary">
+          Send another message
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <form className="lg:col-span-7 rounded-3xl border border-border bg-card p-10 space-y-6" onSubmit={onSubmit}>
+      <h2 className="text-2xl font-display">Send us a message</h2>
+      <div className="grid gap-6 md:grid-cols-2">
+        <Field label="Full name" name="name" autoComplete="name" />
+        <Field label="Email address" name="email" type="email" autoComplete="email" />
+        <Field label="Organization" name="org" required={false} autoComplete="organization" />
+        <Field label="Subject" name="subject" required={false} />
+      </div>
+      <div>
+        <label htmlFor="message" className="text-xs uppercase tracking-widest text-muted-foreground font-semibold">Message</label>
+        <textarea id="message" name="message" rows={6} required maxLength={5000} className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" />
+      </div>
+      {/* Honeypot: hidden from people, filled in by bots. */}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+        <label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
+      </div>
+      {error && <p className="text-sm text-red-600">{error}</p>}
+      <div className="flex flex-wrap gap-3">
+        <button type="submit" disabled={status === "sending"} className="inline-flex items-center rounded-full bg-primary px-8 py-3.5 font-semibold text-primary-foreground hover:bg-gold hover:text-gold-foreground transition-colors disabled:opacity-60">
+          {status === "sending" && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          {status === "sending" ? "Sending…" : "Send Message"}
+        </button>
+        <button
+          type="button"
+          onClick={(e) => {
+            const formEl = e.currentTarget.form;
+            const subject = formEl?.elements.namedItem("subject") as HTMLInputElement | null;
+            if (subject) subject.value = "Partnership Enquiry";
+            (formEl?.elements.namedItem("message") as HTMLTextAreaElement | null)?.focus();
+          }}
+          className="rounded-full border border-border px-8 py-3.5 font-semibold hover:bg-secondary"
+        >
+          Partnership Enquiry
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function Field({ label, name, type = "text", required = true, autoComplete }: { label: string; name: string; type?: string; required?: boolean; autoComplete?: string }) {
   return (
     <div>
       <label htmlFor={name} className="text-xs uppercase tracking-widest text-muted-foreground font-semibold">{label}</label>
-      <input id={name} name={name} type={type} required className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" />
+      <input id={name} name={name} type={type} required={required} autoComplete={autoComplete} maxLength={200} className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary" />
     </div>
   );
 }

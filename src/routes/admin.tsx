@@ -1,14 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, useEffect, useMemo } from "react";
+import { Fragment, useState, useEffect, useMemo } from "react";
 import {
   seedIfNeeded, authenticate, isSuperAdmin,
   getBlogs, saveBlog, deleteBlog,
   getEvents, saveEvent, deleteEvent,
-  getSubmissions,
   getTokens, addToken, removeToken,
   type BlogPost, type EventItem, type Submission,
 } from "@/lib/admin-store";
-import { getAdminDonations, verifyAdminToken } from "@/lib/api/admin.functions";
+import { getAdminDonations, getAdminSubmissions, verifyAdminToken } from "@/lib/api/admin.functions";
 import {
   Search, Plus, Pencil, Trash2, LogOut, FileText, CalendarDays,
   Inbox, Heart, Settings, ChevronLeft, ChevronRight, X, Key, Copy, Check, RefreshCw,
@@ -162,7 +161,7 @@ function Dashboard({ token, session, onLogout }: {
       <main className="flex-1 ml-64 p-8">
         {tab === "blog" && <BlogTab />}
         {tab === "events" && <EventsTab />}
-        {tab === "submissions" && <SubmissionsTab />}
+        {tab === "submissions" && <SubmissionsTab token={token} />}
         {tab === "donations" && <DonationsTab token={token} />}
         {tab === "settings" && session.isSuperAdmin && <SettingsTab />}
       </main>
@@ -414,13 +413,30 @@ function EventForm({ initial, onSave, onCancel }: {
 const SUB_FILTERS = ["All", "Contact", "Volunteer", "Member"] as const;
 const PAGE_SIZE = 10;
 
-function SubmissionsTab() {
+function SubmissionsTab({ token }: { token: string }) {
   const [submissions, setSubmissions] = useState<Submission[]>([]);
+  const [status, setStatus] = useState<"loading" | "ready" | "unauthorized" | "error">("loading");
+  const [expanded, setExpanded] = useState<string | null>(null);
   const [filter, setFilter] = useState<typeof SUB_FILTERS[number]>("All");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
 
-  useEffect(() => { setSubmissions(getSubmissions()); }, []);
+  const load = async () => {
+    setStatus("loading");
+    try {
+      const res = await getAdminSubmissions({ data: { token } });
+      if (res.ok) {
+        setSubmissions(res.submissions);
+        setStatus("ready");
+      } else {
+        setStatus(res.reason);
+      }
+    } catch {
+      setStatus("error");
+    }
+  };
+
+  useEffect(() => { load(); }, [token]);
 
   const filtered = useMemo(() => {
     let data = submissions;
@@ -437,9 +453,26 @@ function SubmissionsTab() {
 
   useEffect(() => { setPage(1); }, [filter, search]);
 
+  if (status === "unauthorized") {
+    return (
+      <div>
+        <h1 className="text-2xl font-bold mb-8">Form Submissions</h1>
+        <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-500">
+          Form submissions are private. Sign out and sign in with the server admin token (ADMIN_TOKEN) to view them.
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-8">Form Submissions</h1>
+      <div className="flex items-center justify-between mb-8">
+        <h1 className="text-2xl font-bold">Form Submissions</h1>
+        <button onClick={load} className="flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 text-sm hover:bg-white">
+          <RefreshCw className={`h-4 w-4 ${status === "loading" ? "animate-spin" : ""}`} /> Refresh
+        </button>
+      </div>
+      {status === "error" && <p className="mb-4 text-sm text-red-600">Couldn't load submissions. Please try Refresh.</p>}
 
       <div className="flex flex-wrap items-center gap-4 mb-6">
         <div className="flex gap-2">
@@ -468,7 +501,8 @@ function SubmissionsTab() {
           </thead>
           <tbody className="divide-y divide-slate-100">
             {paged.map((s) => (
-              <tr key={s.id} className="hover:bg-slate-50 transition-colors">
+              <Fragment key={s.id}>
+              <tr onClick={() => setExpanded(expanded === s.id ? null : s.id)} className="hover:bg-slate-50 transition-colors cursor-pointer">
                 <td className="px-6 py-4">
                   <span className={`px-2.5 py-1 text-xs font-semibold rounded-full ${
                     s.type === "contact" ? "bg-blue-50 text-blue-600" :
@@ -480,11 +514,28 @@ function SubmissionsTab() {
                 <td className="px-6 py-4 text-slate-500">{s.email}</td>
                 <td className="px-6 py-4 text-slate-500">{new Date(s.date).toLocaleDateString()}</td>
                 <td className="px-6 py-4 text-slate-500 max-w-xs truncate">
-                  {Object.entries(s.details).map(([k, v]) => `${k}: ${v}`).join(", ")}
+                  {Object.entries(s.details).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join(", ")}
                 </td>
               </tr>
+              {expanded === s.id && (
+                <tr className="bg-slate-50">
+                  <td colSpan={5} className="px-6 py-5">
+                    <dl className="grid gap-3 sm:grid-cols-[160px_1fr] text-sm">
+                      {Object.entries(s.details).filter(([, v]) => v).map(([k, v]) => (
+                        <Fragment key={k}>
+                          <dt className="font-semibold capitalize text-slate-600">{k}</dt>
+                          <dd className="whitespace-pre-wrap break-words text-slate-700">{v}</dd>
+                        </Fragment>
+                      ))}
+                    </dl>
+                    <a href={`mailto:${s.email}`} className="inline-block mt-4 text-sm font-semibold text-primary hover:underline">Reply to {s.email}</a>
+                  </td>
+                </tr>
+              )}
+              </Fragment>
             ))}
-            {paged.length === 0 && <tr><td colSpan={5} className="px-6 py-12 text-center text-slate-400">No submissions found.</td></tr>}
+            {status !== "loading" && paged.length === 0 && <tr><td colSpan={5} className="px-6 py-12 text-center text-slate-400">No submissions found.</td></tr>}
+            {status === "loading" && paged.length === 0 && <tr><td colSpan={5} className="px-6 py-12 text-center text-slate-400">Loading…</td></tr>}
           </tbody>
         </table>
       </div>

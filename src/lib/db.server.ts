@@ -32,7 +32,24 @@ async function ensureSchema() {
         created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
         email_sent_at  TIMESTAMPTZ
       )
-    `.then(() => undefined);
+    `
+      .then(
+        () => sql`
+          CREATE TABLE IF NOT EXISTS submissions (
+            id          BIGSERIAL PRIMARY KEY,
+            type        TEXT NOT NULL,
+            name        TEXT NOT NULL,
+            email       TEXT NOT NULL,
+            details     JSONB NOT NULL DEFAULT '{}'::jsonb,
+            ip_hash     TEXT,
+            created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+          )
+        `,
+      )
+      .then(
+        () => sql`CREATE INDEX IF NOT EXISTS submissions_ip_recent ON submissions (ip_hash, created_at)`,
+      )
+      .then(() => undefined);
     schemaReady.catch(() => {
       schemaReady = undefined;
     });
@@ -111,5 +128,68 @@ export async function listDonations(limit = 500): Promise<DonationRow[]> {
     paidAt: new Date(r.paid_at).toISOString(),
     createdAt: new Date(r.created_at).toISOString(),
     emailSentAt: r.email_sent_at ? new Date(r.email_sent_at).toISOString() : null,
+  }));
+}
+
+// ─── Form submissions (contact, volunteer, membership) ───
+
+export type SubmissionType = "contact" | "volunteer" | "member";
+
+export type SubmissionRow = {
+  id: string;
+  type: SubmissionType;
+  name: string;
+  email: string;
+  date: string;
+  details: Record<string, string>;
+};
+
+/** Recent submissions from the same IP or to the same email, for rate limiting. */
+export async function countRecentSubmissions(ipHash: string | null, email: string) {
+  await ensureSchema();
+  const sql = getSql();
+  const [row] = await sql`
+    SELECT
+      count(*) FILTER (WHERE ip_hash = ${ipHash} AND created_at > now() - interval '15 minutes') AS by_ip,
+      count(*) FILTER (WHERE lower(email) = lower(${email}) AND created_at > now() - interval '1 hour') AS by_email
+    FROM submissions
+    WHERE created_at > now() - interval '1 hour'
+  `;
+  return { byIp: Number(row?.by_ip ?? 0), byEmail: Number(row?.by_email ?? 0) };
+}
+
+export async function recordSubmission(s: {
+  type: SubmissionType;
+  name: string;
+  email: string;
+  details: Record<string, string>;
+  ipHash: string | null;
+}): Promise<{ id: string; createdAt: string }> {
+  await ensureSchema();
+  const sql = getSql();
+  const [row] = await sql`
+    INSERT INTO submissions (type, name, email, details, ip_hash)
+    VALUES (${s.type}, ${s.name}, ${s.email}, ${JSON.stringify(s.details)}::jsonb, ${s.ipHash})
+    RETURNING id, created_at
+  `;
+  return { id: String(row.id), createdAt: new Date(row.created_at).toISOString() };
+}
+
+export async function listSubmissions(limit = 1000): Promise<SubmissionRow[]> {
+  await ensureSchema();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT id, type, name, email, details, created_at
+    FROM submissions
+    ORDER BY created_at DESC
+    LIMIT ${limit}
+  `;
+  return rows.map((r) => ({
+    id: String(r.id),
+    type: r.type,
+    name: r.name,
+    email: r.email,
+    date: new Date(r.created_at).toISOString(),
+    details: r.details ?? {},
   }));
 }

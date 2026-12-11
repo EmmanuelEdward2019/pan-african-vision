@@ -2,10 +2,8 @@ import process from "node:process";
 
 import { claimThankYouEmail, recordDonation, releaseThankYouEmail } from "./db.server";
 import { verifyTransaction } from "./paystack.server";
-import { renderThankYouEmail } from "./thank-you-email.server";
-
-const FROM_ADDRESS = "Pan African Women Projects <donations@panafricanwomenprojects.org>";
-const REPLY_TO = "info@panafricanwomenprojects.org";
+import { getTeamRecipients, SENDERS, sendEmail } from "./email.server";
+import { donationTeamAlert, donationThankYou } from "./emails/templates.server";
 
 export function getSiteUrl(fallbackOrigin?: string) {
   return (
@@ -22,6 +20,7 @@ type VerifiedDonation = {
   email: string;
   name: string;
   paidAt: string;
+  channel: string | null;
 };
 
 /**
@@ -62,6 +61,7 @@ export async function processDonation(
     email: tx.customer.email,
     name,
     paidAt,
+    channel: tx.channel ?? null,
   };
 
   await sendThankYouOnce(donation);
@@ -69,43 +69,45 @@ export async function processDonation(
 }
 
 async function sendThankYouOnce(d: VerifiedDonation) {
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    console.warn("RESEND_API_KEY is not set; skipping thank-you email for", d.reference);
+  if (!process.env.RESEND_API_KEY) {
+    console.warn("RESEND_API_KEY is not set; skipping donation emails for", d.reference);
     return;
   }
   if (!(await claimThankYouEmail(d.reference))) return;
 
-  const { subject, html, text } = renderThankYouEmail({
-    donorName: d.name,
-    amount: d.amount,
-    reference: d.reference,
-    paidAt: d.paidAt,
-    siteUrl: getSiteUrl(),
+  const siteUrl = getSiteUrl();
+  const sent = await sendEmail({
+    from: SENDERS.donations,
+    to: [d.email],
+    email: donationThankYou({
+      donorName: d.name,
+      amount: d.amount,
+      reference: d.reference,
+      paidAt: d.paidAt,
+      siteUrl,
+    }),
+    idempotencyKey: `donation-thank-you/${d.reference}`,
   });
-
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-        "Idempotency-Key": `donation-thank-you/${d.reference}`,
-      },
-      body: JSON.stringify({
-        from: FROM_ADDRESS,
-        to: [d.email],
-        reply_to: REPLY_TO,
-        subject,
-        html,
-        text,
-      }),
-    });
-    if (!res.ok) {
-      throw new Error(`Resend responded ${res.status}: ${await res.text()}`);
-    }
-  } catch (error) {
-    console.error("Thank-you email failed for", d.reference, error);
+  if (!sent) {
+    // Let a later webhook retry try again.
     await releaseThankYouEmail(d.reference);
+    return;
   }
+
+  // Team alert is best-effort and only sent alongside the first thank-you.
+  await sendEmail({
+    from: SENDERS.donations,
+    to: getTeamRecipients(),
+    replyTo: d.email,
+    email: donationTeamAlert({
+      donorName: d.name,
+      email: d.email,
+      amount: d.amount,
+      reference: d.reference,
+      channel: d.channel,
+      paidAt: d.paidAt,
+      siteUrl,
+    }),
+    idempotencyKey: `donation-team-alert/${d.reference}`,
+  });
 }
