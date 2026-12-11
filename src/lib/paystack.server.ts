@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
 import process from "node:process";
 
 // Server-only Paystack helpers. The secret key is read per request and never
@@ -60,7 +61,17 @@ export function verifyTransaction(reference: string) {
     amount: number;
     currency: string;
     paid_at: string | null;
+    channel?: string;
     customer: { email: string; first_name: string | null; last_name: string | null };
     metadata: { donor_name?: string } | string | null;
   }>(`/transaction/verify/${encodeURIComponent(reference)}`);
+}
+
+/** Checks the x-paystack-signature header (HMAC-SHA512 of the raw body, keyed by the secret key). */
+export function isValidWebhookSignature(rawBody: string, signature: string | null): boolean {
+  if (!signature) return false;
+  const expected = createHmac("sha512", getSecretKey()).update(rawBody).digest("hex");
+  const a = Buffer.from(expected, "utf8");
+  const b = Buffer.from(signature, "utf8");
+  return a.length === b.length && timingSafeEqual(a, b);
 }

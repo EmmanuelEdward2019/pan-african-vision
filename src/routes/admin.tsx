@@ -4,13 +4,14 @@ import {
   seedIfNeeded, authenticate, isSuperAdmin,
   getBlogs, saveBlog, deleteBlog,
   getEvents, saveEvent, deleteEvent,
-  getSubmissions, getDonations,
+  getSubmissions,
   getTokens, addToken, removeToken,
-  type BlogPost, type EventItem, type Submission, type Donation,
+  type BlogPost, type EventItem, type Submission,
 } from "@/lib/admin-store";
+import { getAdminDonations, verifyAdminToken } from "@/lib/api/admin.functions";
 import {
   Search, Plus, Pencil, Trash2, LogOut, FileText, CalendarDays,
-  Inbox, Heart, Settings, ChevronLeft, ChevronRight, X, Key, Copy, Check,
+  Inbox, Heart, Settings, ChevronLeft, ChevronRight, X, Key, Copy, Check, RefreshCw,
 } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
@@ -25,22 +26,37 @@ function AdminPage() {
   const [inputToken, setInputToken] = useState("");
   const [error, setError] = useState("");
 
+  // Local tokens work as before; the server-held ADMIN_TOKEN signs in as
+  // super admin and is the only token that can read donation records.
+  const resolveSession = async (t: string) => {
+    const local = authenticate(t);
+    if (local.valid) return local;
+    try {
+      const { valid } = await verifyAdminToken({ data: { token: t } });
+      return { valid, isSuperAdmin: valid };
+    } catch {
+      return { valid: false, isSuperAdmin: false };
+    }
+  };
+
   useEffect(() => {
     seedIfNeeded();
     const saved = sessionStorage.getItem("pawp_admin_session");
     if (saved) {
-      const auth = authenticate(saved);
-      if (auth.valid) { setToken(saved); setSession(auth); }
+      resolveSession(saved).then((auth) => {
+        if (auth.valid) { setToken(saved); setSession(auth); }
+      });
     }
   }, []);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    const auth = authenticate(inputToken.trim());
+    const t = inputToken.trim();
+    const auth = await resolveSession(t);
     if (auth.valid) {
-      setToken(inputToken.trim());
+      setToken(t);
       setSession(auth);
-      sessionStorage.setItem("pawp_admin_session", inputToken.trim());
+      sessionStorage.setItem("pawp_admin_session", t);
       setError("");
     } else {
       setError("Invalid access token. Please try again.");
@@ -147,7 +163,7 @@ function Dashboard({ token, session, onLogout }: {
         {tab === "blog" && <BlogTab />}
         {tab === "events" && <EventsTab />}
         {tab === "submissions" && <SubmissionsTab />}
-        {tab === "donations" && <DonationsTab />}
+        {tab === "donations" && <DonationsTab token={token} />}
         {tab === "settings" && session.isSuperAdmin && <SettingsTab />}
       </main>
     </div>
@@ -490,41 +506,112 @@ function SubmissionsTab() {
 
 // ─── Donations Tab ───
 
-function DonationsTab() {
-  const [donations, setDonations] = useState<Donation[]>([]);
+type DonationRecord = {
+  reference: string;
+  amountKobo: number;
+  currency: string;
+  email: string;
+  donorName: string;
+  channel: string | null;
+  paidAt: string;
+  emailSentAt: string | null;
+};
+
+function DonationsTab({ token }: { token: string }) {
+  const [donations, setDonations] = useState<DonationRecord[]>([]);
+  const [status, setStatus] = useState<"loading" | "ready" | "unauthorized" | "error">("loading");
   const [page, setPage] = useState(1);
 
-  useEffect(() => { setDonations(getDonations()); }, []);
+  const load = async () => {
+    setStatus("loading");
+    try {
+      const res = await getAdminDonations({ data: { token } });
+      if (res.ok) {
+        setDonations(res.donations);
+        setStatus("ready");
+      } else {
+        setStatus(res.reason);
+      }
+    } catch {
+      setStatus("error");
+    }
+  };
+
+  useEffect(() => { load(); }, [token]);
 
   const totalPages = Math.max(1, Math.ceil(donations.length / PAGE_SIZE));
   const paged = donations.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const totalNgn = donations
+    .filter((d) => d.currency === "NGN")
+    .reduce((sum, d) => sum + d.amountKobo / 100, 0);
+  const naira = (n: number) => `₦${n.toLocaleString("en-NG", { maximumFractionDigits: 2 })}`;
+
+  if (status === "unauthorized") {
+    return (
+      <div>
+        <h1 className="text-2xl font-bold mb-8">Donation Records</h1>
+        <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-500">
+          Donation records are private. Sign out and sign in with the server admin token (ADMIN_TOKEN) to view them.
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-8">Donation Records</h1>
+      <div className="flex items-center justify-between mb-8">
+        <h1 className="text-2xl font-bold">Donation Records</h1>
+        <button onClick={load} className="flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 text-sm hover:bg-white">
+          <RefreshCw className={`h-4 w-4 ${status === "loading" ? "animate-spin" : ""}`} /> Refresh
+        </button>
+      </div>
 
-      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+        <div className="bg-white rounded-2xl border border-slate-200 p-6">
+          <p className="text-sm text-slate-500">Total raised</p>
+          <p className="text-3xl font-bold mt-1">{naira(totalNgn)}</p>
+        </div>
+        <div className="bg-white rounded-2xl border border-slate-200 p-6">
+          <p className="text-sm text-slate-500">Donations</p>
+          <p className="text-3xl font-bold mt-1">{donations.length.toLocaleString()}</p>
+        </div>
+      </div>
+
+      {status === "error" && (
+        <p className="mb-4 text-sm text-red-600">Couldn't load donations. Please try Refresh.</p>
+      )}
+
+      <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 border-b">
             <tr>
               <th className="text-left px-6 py-4 font-semibold text-slate-600">Name</th>
               <th className="text-left px-6 py-4 font-semibold text-slate-600">Email</th>
               <th className="text-left px-6 py-4 font-semibold text-slate-600">Amount</th>
-              <th className="text-left px-6 py-4 font-semibold text-slate-600">Type</th>
+              <th className="text-left px-6 py-4 font-semibold text-slate-600">Method</th>
               <th className="text-left px-6 py-4 font-semibold text-slate-600">Date</th>
+              <th className="text-left px-6 py-4 font-semibold text-slate-600">Reference</th>
+              <th className="text-left px-6 py-4 font-semibold text-slate-600">Receipt</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {paged.map((d) => (
-              <tr key={d.id} className="hover:bg-slate-50 transition-colors">
-                <td className="px-6 py-4 font-medium">{d.firstName} {d.lastName}</td>
+              <tr key={d.reference} className="hover:bg-slate-50 transition-colors">
+                <td className="px-6 py-4 font-medium">{d.donorName || "—"}</td>
                 <td className="px-6 py-4 text-slate-500">{d.email}</td>
-                <td className="px-6 py-4 font-semibold">{d.currency === "USD" ? "$" : "₦"}{d.amount.toLocaleString()}</td>
-                <td className="px-6 py-4"><span className="px-2.5 py-1 bg-gold/10 text-gold text-xs font-semibold rounded-full">{d.donationType}</span></td>
-                <td className="px-6 py-4 text-slate-500">{new Date(d.date).toLocaleDateString()}</td>
+                <td className="px-6 py-4 font-semibold">{d.currency === "NGN" ? naira(d.amountKobo / 100) : `${d.currency} ${(d.amountKobo / 100).toLocaleString()}`}</td>
+                <td className="px-6 py-4 capitalize text-slate-500">{d.channel?.replace(/_/g, " ") ?? "—"}</td>
+                <td className="px-6 py-4 text-slate-500">{new Date(d.paidAt).toLocaleString()}</td>
+                <td className="px-6 py-4 font-mono text-xs text-slate-500">{d.reference}</td>
+                <td className="px-6 py-4">
+                  {d.emailSentAt
+                    ? <span className="px-2.5 py-1 bg-green-50 text-green-700 text-xs font-semibold rounded-full">Sent</span>
+                    : <span className="px-2.5 py-1 bg-slate-100 text-slate-500 text-xs font-semibold rounded-full">Not sent</span>}
+                </td>
               </tr>
             ))}
-            {paged.length === 0 && <tr><td colSpan={5} className="px-6 py-12 text-center text-slate-400">No donations recorded yet.</td></tr>}
+            {status !== "loading" && paged.length === 0 && <tr><td colSpan={7} className="px-6 py-12 text-center text-slate-400">No donations recorded yet.</td></tr>}
+            {status === "loading" && paged.length === 0 && <tr><td colSpan={7} className="px-6 py-12 text-center text-slate-400">Loading…</td></tr>}
           </tbody>
         </table>
       </div>

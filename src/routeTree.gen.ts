@@ -27,6 +27,7 @@ import { Route as DirectoryIdRouteImport } from './routes/directory.$id'
 import { Route as NewsIndexRouteImport } from './routes/news.index'
 import { Route as News20MillionWomenVotersDriveRouteImport } from './routes/news.20-million-women-voters-drive'
 import { Route as OrgansSlugRouteImport } from './routes/organs.$slug'
+import { Route as ApiPaystackWebhookRouteImport } from './routes/api.paystack.webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -119,6 +120,11 @@ const OrgansSlugRoute = OrgansSlugRouteImport.update({
   path: '/organs/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPaystackWebhookRoute = ApiPaystackWebhookRouteImport.update({
+  id: '/api/paystack/webhook',
+  path: '/api/paystack/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -139,6 +145,7 @@ export interface FileRoutesByFullPath {
   '/news/20-million-women-voters-drive': typeof News20MillionWomenVotersDriveRoute
   '/organs/$slug': typeof OrgansSlugRoute
   '/news/': typeof NewsIndexRoute
+  '/api/paystack/webhook': typeof ApiPaystackWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -159,6 +166,7 @@ export interface FileRoutesByTo {
   '/news/20-million-women-voters-drive': typeof News20MillionWomenVotersDriveRoute
   '/organs/$slug': typeof OrgansSlugRoute
   '/news': typeof NewsIndexRoute
+  '/api/paystack/webhook': typeof ApiPaystackWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -180,6 +188,7 @@ export interface FileRoutesById {
   '/news/20-million-women-voters-drive': typeof News20MillionWomenVotersDriveRoute
   '/organs/$slug': typeof OrgansSlugRoute
   '/news/': typeof NewsIndexRoute
+  '/api/paystack/webhook': typeof ApiPaystackWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -202,6 +211,7 @@ export interface FileRouteTypes {
     | '/news/20-million-women-voters-drive'
     | '/organs/$slug'
     | '/news/'
+    | '/api/paystack/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -222,6 +232,7 @@ export interface FileRouteTypes {
     | '/news/20-million-women-voters-drive'
     | '/organs/$slug'
     | '/news'
+    | '/api/paystack/webhook'
   id:
     | '__root__'
     | '/'
@@ -242,6 +253,7 @@ export interface FileRouteTypes {
     | '/news/20-million-women-voters-drive'
     | '/organs/$slug'
     | '/news/'
+    | '/api/paystack/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -262,6 +274,7 @@ export interface RootRouteChildren {
   News20MillionWomenVotersDriveRoute: typeof News20MillionWomenVotersDriveRoute
   OrgansSlugRoute: typeof OrgansSlugRoute
   NewsIndexRoute: typeof NewsIndexRoute
+  ApiPaystackWebhookRoute: typeof ApiPaystackWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -392,6 +405,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrgansSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/paystack/webhook': {
+      id: '/api/paystack/webhook'
+      path: '/api/paystack/webhook'
+      fullPath: '/api/paystack/webhook'
+      preLoaderRoute: typeof ApiPaystackWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -425,6 +445,7 @@ const rootRouteChildren: RootRouteChildren = {
   News20MillionWomenVotersDriveRoute: News20MillionWomenVotersDriveRoute,
   OrgansSlugRoute: OrgansSlugRoute,
   NewsIndexRoute: NewsIndexRoute,
+  ApiPaystackWebhookRoute: ApiPaystackWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

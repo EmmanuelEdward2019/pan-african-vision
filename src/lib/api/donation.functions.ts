@@ -2,7 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequestUrl } from "@tanstack/react-start/server";
 import { z } from "zod";
 
-import { initializeTransaction, verifyTransaction } from "../paystack.server";
+import { getSiteUrl, processDonation } from "../donations.server";
+import { initializeTransaction } from "../paystack.server";
 
 export const MIN_DONATION_NGN = 100;
 
@@ -16,7 +17,7 @@ export const startDonation = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data }) => {
-    const origin = process.env.SITE_URL?.replace(/\/$/, "") ?? new URL(getRequestUrl()).origin;
+    const origin = getSiteUrl(new URL(getRequestUrl()).origin);
     try {
       const tx = await initializeTransaction({
         email: data.email,
@@ -36,27 +37,19 @@ export const startDonation = createServerFn({ method: "POST" })
     }
   });
 
-// Confirms with Paystack (server-side) that a payment actually succeeded.
+// Called when Paystack redirects the donor back. Verifies server-side and
+// records the donation (the webhook does the same; both are idempotent).
 export const confirmDonation = createServerFn({ method: "POST" })
   .inputValidator(z.object({ reference: z.string().min(1).max(200) }))
   .handler(async ({ data }) => {
     try {
-      const tx = await verifyTransaction(data.reference);
-      if (tx.status !== "success") {
+      const result = await processDonation(data.reference, "callback");
+      if (!result.ok) {
         return { ok: false as const, message: "This payment was not completed." };
       }
-      const meta = typeof tx.metadata === "object" && tx.metadata ? tx.metadata : {};
-      return {
-        ok: true as const,
-        reference: tx.reference,
-        amount: tx.amount / 100,
-        currency: tx.currency,
-        email: tx.customer.email,
-        name: meta.donor_name ?? "",
-        paidAt: tx.paid_at ?? new Date().toISOString(),
-      };
+      return { ok: true as const, amount: result.donation.amount, email: result.donation.email };
     } catch (error) {
-      console.error("Paystack verify failed:", error);
+      console.error("Donation confirmation failed:", error);
       return { ok: false as const, message: "We couldn't confirm this payment." };
     }
   });

@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AlertCircle, Heart, Loader2, Lock } from "lucide-react";
-import { getDonations, saveDonation } from "@/lib/admin-store";
 import { confirmDonation, MIN_DONATION_NGN, startDonation } from "@/lib/api/donation.functions";
 
 export const Route = createFileRoute("/donate")({
@@ -31,13 +30,21 @@ function DonatePage() {
 }
 
 function DonationForm() {
-  const [amount, setAmount] = useState("10000");
+  // Either a preset is selected or the donor types their own amount.
+  const [preset, setPreset] = useState<number | null>(10000);
+  const [customAmount, setCustomAmount] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const amountNum = Math.floor(Number(amount) || 0);
+  const amountNum = preset ?? Math.floor(Number(customAmount.replace(/,/g, "")) || 0);
+
+  const onCustomChange = (value: string) => {
+    const digits = value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 9);
+    setCustomAmount(digits ? Number(digits).toLocaleString("en-NG") : "");
+    setPreset(null);
+  };
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,7 +80,7 @@ function DonationForm() {
 
   return (
     <div className="pt-32 pb-20 min-h-screen bg-muted/30">
-      <div className="container-pa max-w-xl">
+      <div className="container-pa"><div className="mx-auto w-full max-w-xl">
         <div className="text-center mb-10">
           <Heart className="h-10 w-10 text-gold mx-auto mb-4" />
           <h1 className="text-4xl md:text-5xl font-bold text-foreground">Support Our Work</h1>
@@ -86,20 +93,20 @@ function DonationForm() {
           <div>
             <Label className="text-base font-semibold">Choose an amount</Label>
             <div className="mt-3 grid grid-cols-3 gap-3">
-              {PRESET_AMOUNTS.map((preset) => {
-                const selected = amountNum === preset;
+              {PRESET_AMOUNTS.map((p) => {
+                const selected = p === preset;
                 return (
                   <button
-                    key={preset}
+                    key={p}
                     type="button"
-                    onClick={() => setAmount(String(preset))}
+                    onClick={() => { setPreset(p); setCustomAmount(""); }}
                     className={`h-12 rounded-xl border text-base font-semibold transition-colors ${
                       selected
                         ? "bg-gold border-gold text-white"
                         : "border-border hover:border-gold hover:text-gold"
                     }`}
                   >
-                    {naira(preset)}
+                    {naira(p)}
                   </button>
                 );
               })}
@@ -108,14 +115,13 @@ function DonationForm() {
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-lg text-muted-foreground">₦</span>
               <Input
                 aria-label="Amount in naira"
-                type="number"
+                type="text"
                 inputMode="numeric"
-                min={MIN_DONATION_NGN}
-                step={1}
-                placeholder="Or enter another amount"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                className="h-12 pl-9 text-lg"
+                placeholder="Type your own amount eg 1,000,000"
+                value={customAmount}
+                onChange={(e) => onCustomChange(e.target.value)}
+                onFocus={() => { if (!customAmount) setPreset(null); }}
+                className={`h-12 pl-9 text-lg placeholder:text-base ${preset === null && customAmount ? "border-gold ring-1 ring-gold" : ""}`}
               />
             </div>
           </div>
@@ -159,6 +165,7 @@ function DonationForm() {
           </p>
         </form>
       </div>
+      </div>
     </div>
   );
 }
@@ -179,20 +186,6 @@ function DonationResult({ reference }: { reference: string }) {
         if (!res.ok) {
           setState({ status: "failed", message: res.message });
           return;
-        }
-        // Record locally once per reference (Paystack dashboard remains the source of truth).
-        if (!getDonations().some((d) => d.reference === res.reference)) {
-          const [firstName = "", ...rest] = res.name.split(" ");
-          saveDonation({
-            firstName,
-            lastName: rest.join(" "),
-            email: res.email,
-            amount: res.amount,
-            currency: res.currency,
-            donationType: "one-time",
-            date: res.paidAt,
-            reference: res.reference,
-          });
         }
         setState({ status: "success", amount: res.amount, email: res.email });
       })
