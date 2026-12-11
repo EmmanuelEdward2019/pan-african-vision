@@ -7,7 +7,7 @@ import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
 let sqlClient: NeonQueryFunction<false, false> | undefined;
 let schemaReady: Promise<void> | undefined;
 
-function getSql() {
+export function getSql() {
   if (!sqlClient) {
     const url = process.env.DATABASE_URL;
     if (!url) throw new Error("DATABASE_URL is not set");
@@ -16,7 +16,7 @@ function getSql() {
   return sqlClient;
 }
 
-async function ensureSchema() {
+export async function ensureSchema() {
   if (!schemaReady) {
     const sql = getSql();
     schemaReady = sql`
@@ -48,6 +48,47 @@ async function ensureSchema() {
       )
       .then(
         () => sql`CREATE INDEX IF NOT EXISTS submissions_ip_recent ON submissions (ip_hash, created_at)`,
+      )
+      .then(() => sql`ALTER TABLE submissions ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'new'`)
+      .then(
+        () => sql`
+          CREATE TABLE IF NOT EXISTS posts (
+            id                  BIGSERIAL PRIMARY KEY,
+            slug                TEXT NOT NULL UNIQUE,
+            title               TEXT NOT NULL,
+            content_html        TEXT NOT NULL DEFAULT '',
+            excerpt             TEXT NOT NULL DEFAULT '',
+            featured_image      TEXT NOT NULL DEFAULT '',
+            featured_image_alt  TEXT NOT NULL DEFAULT '',
+            category            TEXT NOT NULL DEFAULT '',
+            tags                TEXT[] NOT NULL DEFAULT '{}',
+            status              TEXT NOT NULL DEFAULT 'draft',
+            seo_title           TEXT NOT NULL DEFAULT '',
+            meta_description    TEXT NOT NULL DEFAULT '',
+            focus_keyword       TEXT NOT NULL DEFAULT '',
+            author              TEXT NOT NULL DEFAULT '',
+            published_at        TIMESTAMPTZ,
+            created_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
+            updated_at          TIMESTAMPTZ NOT NULL DEFAULT now()
+          )
+        `,
+      )
+      .then(() => sql`CREATE INDEX IF NOT EXISTS posts_published ON posts (status, published_at DESC)`)
+      .then(
+        () => sql`
+          CREATE TABLE IF NOT EXISTS media (
+            id            BIGSERIAL PRIMARY KEY,
+            url           TEXT NOT NULL,
+            pathname      TEXT NOT NULL,
+            filename      TEXT NOT NULL DEFAULT '',
+            content_type  TEXT NOT NULL DEFAULT '',
+            size          INTEGER NOT NULL DEFAULT 0,
+            width         INTEGER,
+            height        INTEGER,
+            alt           TEXT NOT NULL DEFAULT '',
+            created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+          )
+        `,
       )
       .then(() => undefined);
     schemaReady.catch(() => {
@@ -142,6 +183,7 @@ export type SubmissionRow = {
   email: string;
   date: string;
   details: Record<string, string>;
+  status: "new" | "handled";
 };
 
 /** Recent submissions from the same IP or to the same email, for rate limiting. */
@@ -179,7 +221,7 @@ export async function listSubmissions(limit = 1000): Promise<SubmissionRow[]> {
   await ensureSchema();
   const sql = getSql();
   const rows = await sql`
-    SELECT id, type, name, email, details, created_at
+    SELECT id, type, name, email, details, status, created_at
     FROM submissions
     ORDER BY created_at DESC
     LIMIT ${limit}
@@ -191,5 +233,12 @@ export async function listSubmissions(limit = 1000): Promise<SubmissionRow[]> {
     email: r.email,
     date: new Date(r.created_at).toISOString(),
     details: r.details ?? {},
+    status: r.status === "handled" ? "handled" : "new",
   }));
+}
+
+export async function setSubmissionStatus(id: string, status: "new" | "handled") {
+  await ensureSchema();
+  const sql = getSql();
+  await sql`UPDATE submissions SET status = ${status} WHERE id = ${id}`;
 }

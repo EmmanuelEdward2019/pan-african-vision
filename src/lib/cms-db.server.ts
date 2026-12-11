@@ -1,0 +1,280 @@
+import { ensureSchema, getSql } from "./db.server";
+
+// ─── Posts ───
+
+export type PostStatus = "draft" | "published";
+
+export type Post = {
+  id: string;
+  slug: string;
+  title: string;
+  contentHtml: string;
+  excerpt: string;
+  featuredImage: string;
+  featuredImageAlt: string;
+  category: string;
+  tags: string[];
+  status: PostStatus;
+  seoTitle: string;
+  metaDescription: string;
+  focusKeyword: string;
+  author: string;
+  publishedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type PostInput = Omit<Post, "id" | "createdAt" | "updatedAt"> & { id?: string };
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function toPost(r: any): Post {
+  return {
+    id: String(r.id),
+    slug: r.slug,
+    title: r.title,
+    contentHtml: r.content_html ?? "",
+    excerpt: r.excerpt,
+    featuredImage: r.featured_image,
+    featuredImageAlt: r.featured_image_alt,
+    category: r.category,
+    tags: r.tags ?? [],
+    status: r.status === "published" ? "published" : "draft",
+    seoTitle: r.seo_title,
+    metaDescription: r.meta_description,
+    focusKeyword: r.focus_keyword,
+    author: r.author,
+    publishedAt: r.published_at ? new Date(r.published_at).toISOString() : null,
+    createdAt: new Date(r.created_at).toISOString(),
+    updatedAt: new Date(r.updated_at).toISOString(),
+  };
+}
+
+/** Admin list: everything except the (potentially large) body. */
+export async function listAllPosts(): Promise<Post[]> {
+  await ensureSchema();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT id, slug, title, '' AS content_html, excerpt, featured_image, featured_image_alt, category, tags,
+           status, seo_title, meta_description, focus_keyword, author, published_at, created_at, updated_at
+    FROM posts
+    ORDER BY COALESCE(published_at, updated_at) DESC
+  `;
+  return rows.map(toPost);
+}
+
+export async function getPostById(id: string): Promise<Post | null> {
+  await ensureSchema();
+  const sql = getSql();
+  const [row] = await sql`SELECT * FROM posts WHERE id = ${id}`;
+  return row ? toPost(row) : null;
+}
+
+/** Public: published posts whose publish date has arrived. */
+export async function listPublishedPosts(limit = 100): Promise<Post[]> {
+  await ensureSchema();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT id, slug, title, '' AS content_html, excerpt, featured_image, featured_image_alt, category, tags,
+           status, seo_title, meta_description, focus_keyword, author, published_at, created_at, updated_at
+    FROM posts
+    WHERE status = 'published' AND published_at <= now()
+    ORDER BY published_at DESC
+    LIMIT ${limit}
+  `;
+  return rows.map(toPost);
+}
+
+export async function getPublishedPostBySlug(slug: string): Promise<Post | null> {
+  await ensureSchema();
+  const sql = getSql();
+  const [row] = await sql`
+    SELECT * FROM posts WHERE slug = ${slug} AND status = 'published' AND published_at <= now()
+  `;
+  return row ? toPost(row) : null;
+}
+
+async function uniqueSlug(base: string, excludeId?: string) {
+  const sql = getSql();
+  const rows = await sql`
+    SELECT slug FROM posts
+    WHERE (slug = ${base} OR slug LIKE ${base + "-%"}) AND (${excludeId ?? null}::bigint IS NULL OR id <> ${excludeId ?? null}::bigint)
+  `;
+  const taken = new Set(rows.map((r) => r.slug as string));
+  if (!taken.has(base)) return base;
+  for (let i = 2; ; i++) if (!taken.has(`${base}-${i}`)) return `${base}-${i}`;
+}
+
+export async function savePost(p: PostInput): Promise<Post> {
+  await ensureSchema();
+  const sql = getSql();
+  const slug = await uniqueSlug(p.slug, p.id);
+  const publishedAt =
+    p.status === "published" ? (p.publishedAt ?? new Date().toISOString()) : p.publishedAt;
+
+  if (p.id) {
+    const [row] = await sql`
+      UPDATE posts SET
+        slug = ${slug}, title = ${p.title}, content_html = ${p.contentHtml}, excerpt = ${p.excerpt},
+        featured_image = ${p.featuredImage}, featured_image_alt = ${p.featuredImageAlt},
+        category = ${p.category}, tags = ${p.tags}, status = ${p.status},
+        seo_title = ${p.seoTitle}, meta_description = ${p.metaDescription}, focus_keyword = ${p.focusKeyword},
+        author = ${p.author}, published_at = ${publishedAt}, updated_at = now()
+      WHERE id = ${p.id}
+      RETURNING *
+    `;
+    if (!row) throw new Error("Post not found");
+    return toPost(row);
+  }
+  const [row] = await sql`
+    INSERT INTO posts (slug, title, content_html, excerpt, featured_image, featured_image_alt, category, tags,
+                       status, seo_title, meta_description, focus_keyword, author, published_at)
+    VALUES (${slug}, ${p.title}, ${p.contentHtml}, ${p.excerpt}, ${p.featuredImage}, ${p.featuredImageAlt},
+            ${p.category}, ${p.tags}, ${p.status}, ${p.seoTitle}, ${p.metaDescription}, ${p.focusKeyword},
+            ${p.author}, ${publishedAt})
+    RETURNING *
+  `;
+  return toPost(row);
+}
+
+export async function deletePost(id: string) {
+  await ensureSchema();
+  const sql = getSql();
+  await sql`DELETE FROM posts WHERE id = ${id}`;
+}
+
+// ─── Media ───
+
+export type MediaItem = {
+  id: string;
+  url: string;
+  pathname: string;
+  filename: string;
+  contentType: string;
+  size: number;
+  width: number | null;
+  height: number | null;
+  alt: string;
+  createdAt: string;
+};
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function toMedia(r: any): MediaItem {
+  return {
+    id: String(r.id),
+    url: r.url,
+    pathname: r.pathname,
+    filename: r.filename,
+    contentType: r.content_type,
+    size: Number(r.size),
+    width: r.width,
+    height: r.height,
+    alt: r.alt,
+    createdAt: new Date(r.created_at).toISOString(),
+  };
+}
+
+export async function insertMedia(m: Omit<MediaItem, "id" | "createdAt">): Promise<MediaItem> {
+  await ensureSchema();
+  const sql = getSql();
+  const [row] = await sql`
+    INSERT INTO media (url, pathname, filename, content_type, size, width, height, alt)
+    VALUES (${m.url}, ${m.pathname}, ${m.filename}, ${m.contentType}, ${m.size}, ${m.width}, ${m.height}, ${m.alt})
+    RETURNING *
+  `;
+  return toMedia(row);
+}
+
+export async function listMedia(): Promise<MediaItem[]> {
+  await ensureSchema();
+  const sql = getSql();
+  const rows = await sql`SELECT * FROM media ORDER BY created_at DESC LIMIT 1000`;
+  return rows.map(toMedia);
+}
+
+export async function updateMediaAlt(id: string, alt: string) {
+  await ensureSchema();
+  const sql = getSql();
+  await sql`UPDATE media SET alt = ${alt} WHERE id = ${id}`;
+}
+
+export async function deleteMediaRow(id: string): Promise<MediaItem | null> {
+  await ensureSchema();
+  const sql = getSql();
+  const [row] = await sql`DELETE FROM media WHERE id = ${id} RETURNING *`;
+  return row ? toMedia(row) : null;
+}
+
+// ─── Dashboard overview ───
+
+export async function getOverviewStats() {
+  await ensureSchema();
+  const sql = getSql();
+  const [donations] = await sql`
+    SELECT
+      COALESCE(SUM(amount_kobo) FILTER (WHERE currency = 'NGN'), 0) AS total_kobo,
+      COUNT(*) AS total_count,
+      COALESCE(SUM(amount_kobo) FILTER (WHERE currency = 'NGN' AND paid_at >= date_trunc('month', now())), 0) AS month_kobo,
+      COUNT(*) FILTER (WHERE paid_at >= date_trunc('month', now())) AS month_count
+    FROM donations
+  `;
+  const monthly = await sql`
+    SELECT to_char(date_trunc('month', paid_at), 'YYYY-MM') AS month,
+           COALESCE(SUM(amount_kobo) FILTER (WHERE currency = 'NGN'), 0) AS kobo,
+           COUNT(*) AS count
+    FROM donations
+    WHERE paid_at >= date_trunc('month', now()) - interval '5 months'
+    GROUP BY 1 ORDER BY 1
+  `;
+  const [subs] = await sql`
+    SELECT COUNT(*) FILTER (WHERE status = 'new') AS new_count,
+           COUNT(*) FILTER (WHERE type = 'volunteer') AS volunteers,
+           COUNT(*) FILTER (WHERE type = 'member') AS members,
+           COUNT(*) FILTER (WHERE type = 'contact') AS contacts
+    FROM submissions
+  `;
+  const [posts] = await sql`
+    SELECT COUNT(*) FILTER (WHERE status = 'published') AS published,
+           COUNT(*) FILTER (WHERE status = 'draft') AS drafts
+    FROM posts
+  `;
+  const recentDonations = await sql`
+    SELECT reference, donor_name, email, amount_kobo, currency, paid_at
+    FROM donations ORDER BY paid_at DESC LIMIT 5
+  `;
+  const recentSubmissions = await sql`
+    SELECT id, type, name, email, status, created_at
+    FROM submissions ORDER BY created_at DESC LIMIT 5
+  `;
+  return {
+    donations: {
+      totalNgn: Number(donations.total_kobo) / 100,
+      totalCount: Number(donations.total_count),
+      monthNgn: Number(donations.month_kobo) / 100,
+      monthCount: Number(donations.month_count),
+      monthly: monthly.map((m) => ({ month: m.month as string, ngn: Number(m.kobo) / 100, count: Number(m.count) })),
+    },
+    submissions: {
+      newCount: Number(subs.new_count),
+      volunteers: Number(subs.volunteers),
+      members: Number(subs.members),
+      contacts: Number(subs.contacts),
+    },
+    posts: { published: Number(posts.published), drafts: Number(posts.drafts) },
+    recentDonations: recentDonations.map((d) => ({
+      reference: d.reference as string,
+      name: d.donor_name as string,
+      email: d.email as string,
+      amount: Number(d.amount_kobo) / 100,
+      currency: d.currency as string,
+      paidAt: new Date(d.paid_at).toISOString(),
+    })),
+    recentSubmissions: recentSubmissions.map((s) => ({
+      id: String(s.id),
+      type: s.type as string,
+      name: s.name as string,
+      email: s.email as string,
+      status: s.status as string,
+      date: new Date(s.created_at).toISOString(),
+    })),
+  };
+}

@@ -2,18 +2,29 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Fragment, useState, useEffect, useMemo } from "react";
 import {
   seedIfNeeded, authenticate, isSuperAdmin,
-  getBlogs, saveBlog, deleteBlog,
   getEvents, saveEvent, deleteEvent,
   getTokens, addToken, removeToken,
-  type BlogPost, type EventItem, type Submission,
+  type EventItem, type Submission,
 } from "@/lib/admin-store";
 import { getAdminDonations, getAdminSubmissions, verifyAdminToken } from "@/lib/api/admin.functions";
+import { adminSetSubmissionStatus } from "@/lib/api/cms.functions";
+import { downloadCsv } from "@/lib/csv";
+import { OverviewTab } from "@/components/admin/overview-tab";
+import { PostsTab } from "@/components/admin/posts-tab";
+import { MediaGrid } from "@/components/admin/media-library";
 import {
   Search, Plus, Pencil, Trash2, LogOut, FileText, CalendarDays,
   Inbox, Heart, Settings, ChevronLeft, ChevronRight, X, Key, Copy, Check, RefreshCw,
+  LayoutDashboard, Images, Download, CheckCircle2, Circle, ExternalLink,
 } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
+  head: () => ({
+    meta: [
+      { title: "Admin — Pan African Women Projects" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
   component: AdminPage,
 });
 
@@ -114,9 +125,11 @@ function LoginScreen({ inputToken, setInputToken, error, onSubmit }: {
 
 // ─── Dashboard ───
 
-type Tab = "blog" | "events" | "submissions" | "donations" | "settings";
+type Tab = "overview" | "blog" | "media" | "events" | "submissions" | "donations" | "settings";
 const TABS: { key: Tab; label: string; icon: typeof FileText; superOnly?: boolean }[] = [
+  { key: "overview", label: "Overview", icon: LayoutDashboard },
   { key: "blog", label: "Blog Posts", icon: FileText },
+  { key: "media", label: "Media Library", icon: Images },
   { key: "events", label: "Events", icon: CalendarDays },
   { key: "submissions", label: "Submissions", icon: Inbox },
   { key: "donations", label: "Donations", icon: Heart },
@@ -126,7 +139,9 @@ const TABS: { key: Tab; label: string; icon: typeof FileText; superOnly?: boolea
 function Dashboard({ token, session, onLogout }: {
   token: string; session: { valid: boolean; isSuperAdmin: boolean }; onLogout: () => void;
 }) {
-  const [tab, setTab] = useState<Tab>("blog");
+  const [tab, setTab] = useState<Tab>("overview");
+  const [startNewPost, setStartNewPost] = useState(false);
+  const goTo = (t: Tab) => { setStartNewPost(false); setTab(t); };
   const visibleTabs = TABS.filter((t) => !t.superOnly || session.isSuperAdmin);
 
   return (
@@ -141,7 +156,7 @@ function Dashboard({ token, session, onLogout }: {
           {visibleTabs.map(({ key, label, icon: Icon }) => (
             <button
               key={key}
-              onClick={() => setTab(key)}
+              onClick={() => goTo(key)}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
                 tab === key ? "bg-gold text-white" : "text-slate-300 hover:bg-white/10"
               }`}
@@ -150,7 +165,10 @@ function Dashboard({ token, session, onLogout }: {
             </button>
           ))}
         </nav>
-        <div className="p-4 border-t border-white/10">
+        <div className="p-4 border-t border-white/10 space-y-1">
+          <a href="/" target="_blank" rel="noreferrer" className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-white/10 transition-colors">
+            <ExternalLink className="h-4 w-4" /> View site
+          </a>
           <button onClick={onLogout} className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-300 hover:bg-white/10 transition-colors">
             <LogOut className="h-4 w-4" /> Sign Out
           </button>
@@ -159,129 +177,19 @@ function Dashboard({ token, session, onLogout }: {
 
       {/* Main Content */}
       <main className="flex-1 ml-64 p-8">
-        {tab === "blog" && <BlogTab />}
+        {tab === "overview" && <OverviewTab token={token} onNavigate={goTo} onNewPost={() => { setStartNewPost(true); setTab("blog"); }} />}
+        {tab === "blog" && <PostsTab token={token} startNew={startNewPost} />}
+        {tab === "media" && (
+          <div className="flex h-[calc(100vh-4rem)] flex-col">
+            <h1 className="text-2xl font-bold mb-6">Media Library</h1>
+            <MediaGrid token={token} />
+          </div>
+        )}
         {tab === "events" && <EventsTab />}
         {tab === "submissions" && <SubmissionsTab token={token} />}
         {tab === "donations" && <DonationsTab token={token} />}
         {tab === "settings" && session.isSuperAdmin && <SettingsTab />}
       </main>
-    </div>
-  );
-}
-
-// ─── Blog Tab ───
-
-function BlogTab() {
-  const [blogs, setBlogs] = useState<BlogPost[]>([]);
-  const [editing, setEditing] = useState<BlogPost | null>(null);
-  const [creating, setCreating] = useState(false);
-
-  useEffect(() => { setBlogs(getBlogs()); }, []);
-
-  const handleSave = (post: Omit<BlogPost, "id"> & { id?: string }) => {
-    saveBlog(post);
-    setBlogs(getBlogs());
-    setEditing(null);
-    setCreating(false);
-  };
-
-  const handleDelete = (id: string) => {
-    if (!confirm("Delete this blog post?")) return;
-    deleteBlog(id);
-    setBlogs(getBlogs());
-  };
-
-  return (
-    <div>
-      <div className="flex items-center justify-between mb-8">
-        <h1 className="text-2xl font-bold">Blog Posts</h1>
-        <button onClick={() => { setCreating(true); setEditing(null); }} className="inline-flex items-center gap-2 bg-primary text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors">
-          <Plus className="h-4 w-4" /> New Post
-        </button>
-      </div>
-
-      {(creating || editing) && (
-        <BlogForm initial={editing} onSave={handleSave} onCancel={() => { setCreating(false); setEditing(null); }} />
-      )}
-
-      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-slate-50 border-b">
-            <tr>
-              <th className="text-left px-6 py-4 font-semibold text-slate-600">Title</th>
-              <th className="text-left px-6 py-4 font-semibold text-slate-600">Category</th>
-              <th className="text-left px-6 py-4 font-semibold text-slate-600">Date</th>
-              <th className="text-right px-6 py-4 font-semibold text-slate-600">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {blogs.map((b) => (
-              <tr key={b.id} className="hover:bg-slate-50 transition-colors">
-                <td className="px-6 py-4 font-medium max-w-xs truncate">{b.title}</td>
-                <td className="px-6 py-4"><span className="px-2.5 py-1 bg-gold/10 text-gold text-xs font-semibold rounded-full">{b.category}</span></td>
-                <td className="px-6 py-4 text-slate-500">{b.date}</td>
-                <td className="px-6 py-4 text-right space-x-2">
-                  <button onClick={() => { setEditing(b); setCreating(false); }} className="p-2 hover:bg-slate-100 rounded-lg transition-colors"><Pencil className="h-4 w-4 text-slate-500" /></button>
-                  <button onClick={() => handleDelete(b.id)} className="p-2 hover:bg-red-50 rounded-lg transition-colors"><Trash2 className="h-4 w-4 text-red-500" /></button>
-                </td>
-              </tr>
-            ))}
-            {blogs.length === 0 && <tr><td colSpan={4} className="px-6 py-12 text-center text-slate-400">No blog posts yet.</td></tr>}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
-function BlogForm({ initial, onSave, onCancel }: {
-  initial: BlogPost | null; onSave: (p: Omit<BlogPost, "id"> & { id?: string }) => void; onCancel: () => void;
-}) {
-  const [title, setTitle] = useState(initial?.title ?? "");
-  const [category, setCategory] = useState(initial?.category ?? "");
-  const [date, setDate] = useState(initial?.date ?? "");
-  const [excerpt, setExcerpt] = useState(initial?.excerpt ?? "");
-  const [content, setContent] = useState(initial?.content ?? "");
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSave({ id: initial?.id, title, category, date, excerpt, content });
-  };
-
-  return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-8 mb-8">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-lg font-bold">{initial ? "Edit Post" : "Create New Post"}</h2>
-        <button onClick={onCancel} className="p-2 hover:bg-slate-100 rounded-lg"><X className="h-5 w-5" /></button>
-      </div>
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="md:col-span-2">
-            <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">Title</label>
-            <input value={title} onChange={(e) => setTitle(e.target.value)} required className="w-full h-11 px-4 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary" />
-          </div>
-          <div>
-            <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">Category</label>
-            <input value={category} onChange={(e) => setCategory(e.target.value)} required className="w-full h-11 px-4 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary" />
-          </div>
-        </div>
-        <div>
-          <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">Date</label>
-          <input value={date} onChange={(e) => setDate(e.target.value)} required className="w-full h-11 px-4 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary" placeholder="e.g. Jun 2026" />
-        </div>
-        <div>
-          <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">Excerpt</label>
-          <input value={excerpt} onChange={(e) => setExcerpt(e.target.value)} required className="w-full h-11 px-4 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary" />
-        </div>
-        <div>
-          <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">Content</label>
-          <textarea value={content} onChange={(e) => setContent(e.target.value)} rows={5} required className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary resize-y" />
-        </div>
-        <div className="flex gap-3 pt-2">
-          <button type="submit" className="bg-primary text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-primary/90">{initial ? "Update" : "Create"}</button>
-          <button type="button" onClick={onCancel} className="border border-slate-200 px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-50">Cancel</button>
-        </div>
-      </form>
     </div>
   );
 }
@@ -413,8 +321,11 @@ function EventForm({ initial, onSave, onCancel }: {
 const SUB_FILTERS = ["All", "Contact", "Volunteer", "Member"] as const;
 const PAGE_SIZE = 10;
 
+type SubmissionWithStatus = Submission & { status: "new" | "handled" };
+
 function SubmissionsTab({ token }: { token: string }) {
-  const [submissions, setSubmissions] = useState<Submission[]>([]);
+  const [submissions, setSubmissions] = useState<SubmissionWithStatus[]>([]);
+  const [statusFilter, setStatusFilter] = useState<"all" | "new" | "handled">("all");
   const [status, setStatus] = useState<"loading" | "ready" | "unauthorized" | "error">("loading");
   const [expanded, setExpanded] = useState<string | null>(null);
   const [filter, setFilter] = useState<typeof SUB_FILTERS[number]>("All");
@@ -441,17 +352,41 @@ function SubmissionsTab({ token }: { token: string }) {
   const filtered = useMemo(() => {
     let data = submissions;
     if (filter !== "All") data = data.filter((s) => s.type === filter.toLowerCase());
+    if (statusFilter !== "all") data = data.filter((s) => s.status === statusFilter);
     if (search.trim()) {
       const q = search.toLowerCase();
       data = data.filter((s) => s.name.toLowerCase().includes(q) || s.email.toLowerCase().includes(q));
     }
     return data;
-  }, [submissions, filter, search]);
+  }, [submissions, filter, statusFilter, search]);
 
+  const toggleHandled = async (s: SubmissionWithStatus) => {
+    const next = s.status === "handled" ? "new" : "handled";
+    setSubmissions((prev) => prev.map((x) => (x.id === s.id ? { ...x, status: next } : x)));
+    const res = await adminSetSubmissionStatus({ data: { token, id: s.id, status: next } });
+    if (!res.ok) {
+      setSubmissions((prev) => prev.map((x) => (x.id === s.id ? { ...x, status: s.status } : x)));
+      alert("Couldn't update the status. Please try again.");
+    }
+  };
+
+  const exportCsv = () => {
+    downloadCsv(
+      `pawp-submissions-${new Date().toISOString().slice(0, 10)}.csv`,
+      ["Date", "Type", "Status", "Name", "Email", "Phone", "Organization", "Subject", "Region", "Country", "Interests", "Message"],
+      filtered.map((s) => [
+        new Date(s.date).toLocaleString("en-GB"), s.type, s.status, s.name, s.email,
+        s.details.phone, s.details.organization, s.details.subject, s.details.region, s.details.country,
+        s.details.interests, s.details.message,
+      ]),
+    );
+  };
+
+  const newCount = submissions.filter((s) => s.status === "new").length;
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const paged = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
-  useEffect(() => { setPage(1); }, [filter, search]);
+  useEffect(() => { setPage(1); }, [filter, statusFilter, search]);
 
   if (status === "unauthorized") {
     return (
@@ -467,10 +402,18 @@ function SubmissionsTab({ token }: { token: string }) {
   return (
     <div>
       <div className="flex items-center justify-between mb-8">
-        <h1 className="text-2xl font-bold">Form Submissions</h1>
-        <button onClick={load} className="flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 text-sm hover:bg-white">
-          <RefreshCw className={`h-4 w-4 ${status === "loading" ? "animate-spin" : ""}`} /> Refresh
-        </button>
+        <div>
+          <h1 className="text-2xl font-bold">Form Submissions</h1>
+          {newCount > 0 && <p className="text-sm text-slate-500 mt-1">{newCount} new submission{newCount === 1 ? "" : "s"} waiting for a response</p>}
+        </div>
+        <div className="flex gap-2">
+          <button onClick={exportCsv} disabled={!filtered.length} className="flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 text-sm hover:bg-white disabled:opacity-40">
+            <Download className="h-4 w-4" /> Export CSV
+          </button>
+          <button onClick={load} className="flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 text-sm hover:bg-white">
+            <RefreshCw className={`h-4 w-4 ${status === "loading" ? "animate-spin" : ""}`} /> Refresh
+          </button>
+        </div>
       </div>
       {status === "error" && <p className="mb-4 text-sm text-red-600">Couldn't load submissions. Please try Refresh.</p>}
 
@@ -482,6 +425,11 @@ function SubmissionsTab({ token }: { token: string }) {
             </button>
           ))}
         </div>
+        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)} className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm">
+          <option value="all">Any status</option>
+          <option value="new">New</option>
+          <option value="handled">Handled</option>
+        </select>
         <div className="relative flex-1 max-w-sm ml-auto">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by name or email..." className="w-full h-10 pl-10 pr-4 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
@@ -497,6 +445,7 @@ function SubmissionsTab({ token }: { token: string }) {
               <th className="text-left px-6 py-4 font-semibold text-slate-600">Email</th>
               <th className="text-left px-6 py-4 font-semibold text-slate-600">Date</th>
               <th className="text-left px-6 py-4 font-semibold text-slate-600">Details</th>
+              <th className="text-left px-6 py-4 font-semibold text-slate-600">Status</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -516,10 +465,20 @@ function SubmissionsTab({ token }: { token: string }) {
                 <td className="px-6 py-4 text-slate-500 max-w-xs truncate">
                   {Object.entries(s.details).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join(", ")}
                 </td>
+                <td className="px-6 py-4">
+                  <button
+                    onClick={(e) => { e.stopPropagation(); toggleHandled(s); }}
+                    title={s.status === "handled" ? "Mark as new" : "Mark as handled"}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-full whitespace-nowrap ${s.status === "handled" ? "bg-slate-100 text-slate-500" : "bg-gold/15 text-orange-700"}`}
+                  >
+                    {s.status === "handled" ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Circle className="h-3.5 w-3.5" />}
+                    {s.status === "handled" ? "Handled" : "New"}
+                  </button>
+                </td>
               </tr>
               {expanded === s.id && (
                 <tr className="bg-slate-50">
-                  <td colSpan={5} className="px-6 py-5">
+                  <td colSpan={6} className="px-6 py-5">
                     <dl className="grid gap-3 sm:grid-cols-[160px_1fr] text-sm">
                       {Object.entries(s.details).filter(([, v]) => v).map(([k, v]) => (
                         <Fragment key={k}>
@@ -528,14 +487,19 @@ function SubmissionsTab({ token }: { token: string }) {
                         </Fragment>
                       ))}
                     </dl>
-                    <a href={`mailto:${s.email}`} className="inline-block mt-4 text-sm font-semibold text-primary hover:underline">Reply to {s.email}</a>
+                    <div className="mt-4 flex flex-wrap gap-4">
+                      <a href={`mailto:${s.email}`} onClick={() => s.status === "new" && toggleHandled(s)} className="text-sm font-semibold text-primary hover:underline">Reply to {s.email}</a>
+                      {s.details.phone && (
+                        <a href={`https://wa.me/${s.details.phone.replace(/\D/g, "")}`} target="_blank" rel="noreferrer" className="text-sm font-semibold text-green-700 hover:underline">WhatsApp {s.details.phone}</a>
+                      )}
+                    </div>
                   </td>
                 </tr>
               )}
               </Fragment>
             ))}
-            {status !== "loading" && paged.length === 0 && <tr><td colSpan={5} className="px-6 py-12 text-center text-slate-400">No submissions found.</td></tr>}
-            {status === "loading" && paged.length === 0 && <tr><td colSpan={5} className="px-6 py-12 text-center text-slate-400">Loading…</td></tr>}
+            {status !== "loading" && paged.length === 0 && <tr><td colSpan={6} className="px-6 py-12 text-center text-slate-400">No submissions found.</td></tr>}
+            {status === "loading" && paged.length === 0 && <tr><td colSpan={6} className="px-6 py-12 text-center text-slate-400">Loading…</td></tr>}
           </tbody>
         </table>
       </div>
@@ -572,6 +536,7 @@ function DonationsTab({ token }: { token: string }) {
   const [donations, setDonations] = useState<DonationRecord[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "unauthorized" | "error">("loading");
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
 
   const load = async () => {
     setStatus("loading");
@@ -590,8 +555,26 @@ function DonationsTab({ token }: { token: string }) {
 
   useEffect(() => { load(); }, [token]);
 
-  const totalPages = Math.max(1, Math.ceil(donations.length / PAGE_SIZE));
-  const paged = donations.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const allDonations = donations;
+  const filteredDonations = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return q
+      ? allDonations.filter((d) => d.donorName.toLowerCase().includes(q) || d.email.toLowerCase().includes(q) || d.reference.toLowerCase().includes(q))
+      : allDonations;
+  }, [allDonations, search]);
+  useEffect(() => { setPage(1); }, [search]);
+  const totalPages = Math.max(1, Math.ceil(filteredDonations.length / PAGE_SIZE));
+  const paged = filteredDonations.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const exportCsv = () => {
+    downloadCsv(
+      `pawp-donations-${new Date().toISOString().slice(0, 10)}.csv`,
+      ["Date", "Name", "Email", "Amount", "Currency", "Method", "Reference", "Receipt emailed"],
+      filteredDonations.map((d) => [
+        new Date(d.paidAt).toLocaleString("en-GB"), d.donorName, d.email, d.amountKobo / 100, d.currency,
+        d.channel ?? "", d.reference, d.emailSentAt ? "Yes" : "No",
+      ]),
+    );
+  };
   const totalNgn = donations
     .filter((d) => d.currency === "NGN")
     .reduce((sum, d) => sum + d.amountKobo / 100, 0);
@@ -612,9 +595,14 @@ function DonationsTab({ token }: { token: string }) {
     <div>
       <div className="flex items-center justify-between mb-8">
         <h1 className="text-2xl font-bold">Donation Records</h1>
-        <button onClick={load} className="flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 text-sm hover:bg-white">
-          <RefreshCw className={`h-4 w-4 ${status === "loading" ? "animate-spin" : ""}`} /> Refresh
-        </button>
+        <div className="flex gap-2">
+          <button onClick={exportCsv} disabled={!filteredDonations.length} className="flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 text-sm hover:bg-white disabled:opacity-40">
+            <Download className="h-4 w-4" /> Export CSV
+          </button>
+          <button onClick={load} className="flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 text-sm hover:bg-white">
+            <RefreshCw className={`h-4 w-4 ${status === "loading" ? "animate-spin" : ""}`} /> Refresh
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
@@ -631,6 +619,11 @@ function DonationsTab({ token }: { token: string }) {
       {status === "error" && (
         <p className="mb-4 text-sm text-red-600">Couldn't load donations. Please try Refresh.</p>
       )}
+
+      <div className="relative max-w-sm mb-4">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by name, email or reference…" className="w-full h-10 pl-10 pr-4 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
+      </div>
 
       <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
         <table className="w-full text-sm">
@@ -667,9 +660,9 @@ function DonationsTab({ token }: { token: string }) {
         </table>
       </div>
 
-      {donations.length > PAGE_SIZE && (
+      {filteredDonations.length > PAGE_SIZE && (
         <div className="flex items-center justify-between mt-6">
-          <p className="text-sm text-slate-500">Showing {((page - 1) * PAGE_SIZE) + 1}–{Math.min(page * PAGE_SIZE, donations.length)} of {donations.length}</p>
+          <p className="text-sm text-slate-500">Showing {((page - 1) * PAGE_SIZE) + 1}–{Math.min(page * PAGE_SIZE, filteredDonations.length)} of {filteredDonations.length}</p>
           <div className="flex gap-2">
             <button disabled={page <= 1} onClick={() => setPage(page - 1)} className="p-2 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-40"><ChevronLeft className="h-4 w-4" /></button>
             <button disabled={page >= totalPages} onClick={() => setPage(page + 1)} className="p-2 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-40"><ChevronRight className="h-4 w-4" /></button>

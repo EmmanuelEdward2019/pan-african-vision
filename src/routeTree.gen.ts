@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
-import { Route as BlogRouteImport } from './routes/blog'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DirectoryRouteImport } from './routes/directory'
 import { Route as DonateRouteImport } from './routes/donate'
@@ -22,11 +21,15 @@ import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as ObservationRouteImport } from './routes/observation'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as RegisterRouteImport } from './routes/register'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TrusteesRouteImport } from './routes/trustees'
+import { Route as BlogIndexRouteImport } from './routes/blog.index'
+import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as DirectoryIdRouteImport } from './routes/directory.$id'
 import { Route as NewsIndexRouteImport } from './routes/news.index'
 import { Route as News20MillionWomenVotersDriveRouteImport } from './routes/news.20-million-women-voters-drive'
 import { Route as OrgansSlugRouteImport } from './routes/organs.$slug'
+import { Route as ApiAdminUploadRouteImport } from './routes/api.admin.upload'
 import { Route as ApiPaystackWebhookRouteImport } from './routes/api.paystack.webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -42,11 +45,6 @@ const AboutRoute = AboutRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BlogRoute = BlogRouteImport.update({
-  id: '/blog',
-  path: '/blog',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -94,9 +92,24 @@ const RegisterRoute = RegisterRouteImport.update({
   path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TrusteesRoute = TrusteesRouteImport.update({
   id: '/trustees',
   path: '/trustees',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogIndexRoute = BlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DirectoryIdRoute = DirectoryIdRouteImport.update({
@@ -120,6 +133,11 @@ const OrgansSlugRoute = OrgansSlugRouteImport.update({
   path: '/organs/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminUploadRoute = ApiAdminUploadRouteImport.update({
+  id: '/api/admin/upload',
+  path: '/api/admin/upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPaystackWebhookRoute = ApiPaystackWebhookRouteImport.update({
   id: '/api/paystack/webhook',
   path: '/api/paystack/webhook',
@@ -130,7 +148,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
-  '/blog': typeof BlogRoute
   '/contact': typeof ContactRoute
   '/directory': typeof DirectoryRouteWithChildren
   '/donate': typeof DonateRoute
@@ -140,18 +157,21 @@ export interface FileRoutesByFullPath {
   '/observation': typeof ObservationRoute
   '/projects': typeof ProjectsRoute
   '/register': typeof RegisterRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/trustees': typeof TrusteesRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/directory/$id': typeof DirectoryIdRoute
   '/news/20-million-women-voters-drive': typeof News20MillionWomenVotersDriveRoute
   '/organs/$slug': typeof OrgansSlugRoute
+  '/blog/': typeof BlogIndexRoute
   '/news/': typeof NewsIndexRoute
+  '/api/admin/upload': typeof ApiAdminUploadRoute
   '/api/paystack/webhook': typeof ApiPaystackWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
-  '/blog': typeof BlogRoute
   '/contact': typeof ContactRoute
   '/directory': typeof DirectoryRouteWithChildren
   '/donate': typeof DonateRoute
@@ -161,11 +181,15 @@ export interface FileRoutesByTo {
   '/observation': typeof ObservationRoute
   '/projects': typeof ProjectsRoute
   '/register': typeof RegisterRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/trustees': typeof TrusteesRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/directory/$id': typeof DirectoryIdRoute
   '/news/20-million-women-voters-drive': typeof News20MillionWomenVotersDriveRoute
   '/organs/$slug': typeof OrgansSlugRoute
+  '/blog': typeof BlogIndexRoute
   '/news': typeof NewsIndexRoute
+  '/api/admin/upload': typeof ApiAdminUploadRoute
   '/api/paystack/webhook': typeof ApiPaystackWebhookRoute
 }
 export interface FileRoutesById {
@@ -173,7 +197,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
-  '/blog': typeof BlogRoute
   '/contact': typeof ContactRoute
   '/directory': typeof DirectoryRouteWithChildren
   '/donate': typeof DonateRoute
@@ -183,11 +206,15 @@ export interface FileRoutesById {
   '/observation': typeof ObservationRoute
   '/projects': typeof ProjectsRoute
   '/register': typeof RegisterRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/trustees': typeof TrusteesRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/directory/$id': typeof DirectoryIdRoute
   '/news/20-million-women-voters-drive': typeof News20MillionWomenVotersDriveRoute
   '/organs/$slug': typeof OrgansSlugRoute
+  '/blog/': typeof BlogIndexRoute
   '/news/': typeof NewsIndexRoute
+  '/api/admin/upload': typeof ApiAdminUploadRoute
   '/api/paystack/webhook': typeof ApiPaystackWebhookRoute
 }
 export interface FileRouteTypes {
@@ -196,7 +223,6 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/admin'
-    | '/blog'
     | '/contact'
     | '/directory'
     | '/donate'
@@ -206,18 +232,21 @@ export interface FileRouteTypes {
     | '/observation'
     | '/projects'
     | '/register'
+    | '/sitemap.xml'
     | '/trustees'
+    | '/blog/$slug'
     | '/directory/$id'
     | '/news/20-million-women-voters-drive'
     | '/organs/$slug'
+    | '/blog/'
     | '/news/'
+    | '/api/admin/upload'
     | '/api/paystack/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
     | '/admin'
-    | '/blog'
     | '/contact'
     | '/directory'
     | '/donate'
@@ -227,18 +256,21 @@ export interface FileRouteTypes {
     | '/observation'
     | '/projects'
     | '/register'
+    | '/sitemap.xml'
     | '/trustees'
+    | '/blog/$slug'
     | '/directory/$id'
     | '/news/20-million-women-voters-drive'
     | '/organs/$slug'
+    | '/blog'
     | '/news'
+    | '/api/admin/upload'
     | '/api/paystack/webhook'
   id:
     | '__root__'
     | '/'
     | '/about'
     | '/admin'
-    | '/blog'
     | '/contact'
     | '/directory'
     | '/donate'
@@ -248,11 +280,15 @@ export interface FileRouteTypes {
     | '/observation'
     | '/projects'
     | '/register'
+    | '/sitemap.xml'
     | '/trustees'
+    | '/blog/$slug'
     | '/directory/$id'
     | '/news/20-million-women-voters-drive'
     | '/organs/$slug'
+    | '/blog/'
     | '/news/'
+    | '/api/admin/upload'
     | '/api/paystack/webhook'
   fileRoutesById: FileRoutesById
 }
@@ -260,7 +296,6 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRoute
-  BlogRoute: typeof BlogRoute
   ContactRoute: typeof ContactRoute
   DirectoryRoute: typeof DirectoryRouteWithChildren
   DonateRoute: typeof DonateRoute
@@ -270,10 +305,14 @@ export interface RootRouteChildren {
   ObservationRoute: typeof ObservationRoute
   ProjectsRoute: typeof ProjectsRoute
   RegisterRoute: typeof RegisterRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TrusteesRoute: typeof TrusteesRoute
+  BlogSlugRoute: typeof BlogSlugRoute
   News20MillionWomenVotersDriveRoute: typeof News20MillionWomenVotersDriveRoute
   OrgansSlugRoute: typeof OrgansSlugRoute
+  BlogIndexRoute: typeof BlogIndexRoute
   NewsIndexRoute: typeof NewsIndexRoute
+  ApiAdminUploadRoute: typeof ApiAdminUploadRoute
   ApiPaystackWebhookRoute: typeof ApiPaystackWebhookRoute
 }
 
@@ -298,13 +337,6 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/blog': {
-      id: '/blog'
-      path: '/blog'
-      fullPath: '/blog'
-      preLoaderRoute: typeof BlogRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -370,11 +402,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/trustees': {
       id: '/trustees'
       path: '/trustees'
       fullPath: '/trustees'
       preLoaderRoute: typeof TrusteesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/': {
+      id: '/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/directory/$id': {
@@ -405,6 +458,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrgansSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/upload': {
+      id: '/api/admin/upload'
+      path: '/api/admin/upload'
+      fullPath: '/api/admin/upload'
+      preLoaderRoute: typeof ApiAdminUploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/paystack/webhook': {
       id: '/api/paystack/webhook'
       path: '/api/paystack/webhook'
@@ -431,7 +491,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AdminRoute: AdminRoute,
-  BlogRoute: BlogRoute,
   ContactRoute: ContactRoute,
   DirectoryRoute: DirectoryRouteWithChildren,
   DonateRoute: DonateRoute,
@@ -441,10 +500,14 @@ const rootRouteChildren: RootRouteChildren = {
   ObservationRoute: ObservationRoute,
   ProjectsRoute: ProjectsRoute,
   RegisterRoute: RegisterRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   TrusteesRoute: TrusteesRoute,
+  BlogSlugRoute: BlogSlugRoute,
   News20MillionWomenVotersDriveRoute: News20MillionWomenVotersDriveRoute,
   OrgansSlugRoute: OrgansSlugRoute,
+  BlogIndexRoute: BlogIndexRoute,
   NewsIndexRoute: NewsIndexRoute,
+  ApiAdminUploadRoute: ApiAdminUploadRoute,
   ApiPaystackWebhookRoute: ApiPaystackWebhookRoute,
 }
 export const routeTree = rootRouteImport
