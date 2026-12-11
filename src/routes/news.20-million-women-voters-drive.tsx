@@ -19,108 +19,89 @@ import {
   PlayCircle,
   ExternalLink,
   CheckCircle2,
+  Heart,
   X,
   ChevronLeft,
   ChevronRight,
+  type LucideIcon,
 } from "lucide-react";
-import {
-  AS_SEEN_ON,
-  WOMEN_VOTERS_GALLERY,
-  WOMEN_VOTERS_MEDIA,
-  WOMEN_VOTERS_PHOTOS,
-  WOMEN_VOTERS_SPEAKERS,
-  type MediaItem,
-} from "@/lib/news";
+import { getCampaignContent } from "@/lib/api/campaign.functions";
+import { CAMPAIGN_SLUG, resolveImage, type ActivityIcon, type CampaignContent, type CampaignMedia } from "@/lib/campaign-content";
+
+const SITE = "https://www.panafricanwomenprojects.org";
 
 export const Route = createFileRoute("/news/20-million-women-voters-drive")({
-  head: () => ({
-    meta: [
-      { title: "20 Million Women Voters Drive — Nigeria 2027 | Pan African Women Projects" },
-      {
-        name: "description",
-        content:
-          "Pan African Women Projects unveils the ‘20 Million Women Voters Drive’ to mobilise, educate and empower 20 million Nigerian women to collect their PVCs and vote in the 2027 General Elections.",
-      },
-      { property: "og:title", content: "20 Million Women Voters Drive — Our Voice, Our Vote, Our Future" },
-      {
-        property: "og:description",
-        content: "A nationwide campaign across 36 states, the FCT, 774 LGAs and 8,800+ wards, November 2026 – February 2027.",
-      },
-      { property: "og:image", content: WOMEN_VOTERS_PHOTOS.groupOnStage },
-      { property: "og:type", content: "article" },
-    ],
-  }),
+  loader: () => getCampaignContent(),
+  head: ({ loaderData }) => {
+    if (!loaderData) return {};
+    const c = loaderData;
+    const image = resolveImage(c.hero.image);
+    const absImage = image.startsWith("http") ? image : `${SITE}${image}`;
+    return {
+      meta: [
+        { title: c.seo.title || c.hero.title },
+        { name: "description", content: c.seo.description || c.listing.excerpt },
+        { property: "og:title", content: c.hero.title },
+        { property: "og:description", content: c.listing.excerpt },
+        { property: "og:image", content: absImage },
+        { property: "og:type", content: "article" },
+        { property: "og:url", content: `${SITE}/news/${CAMPAIGN_SLUG}` },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+      links: [{ rel: "canonical", href: `${SITE}/news/${CAMPAIGN_SLUG}` }],
+    };
+  },
   component: WomenVotersDrivePage,
 });
 
-const STATS = [
-  { v: "20M", l: "Women voters targeted" },
-  { v: "36 + FCT", l: "States covered" },
-  { v: "774", l: "Local Government Areas" },
-  { v: "8,800+", l: "Wards reached" },
-];
-
-const OBJECTIVES = [
-  "Mobilise 20 million women to collect their Permanent Voter Cards (PVCs) nationwide.",
-  "Increase awareness of civic rights, the voting process and the participation of women.",
-  "Promote gender-inclusive political engagement and leadership.",
-  "Foster collaboration between government, civil society and communities.",
-];
-
-const ZONES = ["North West", "North East", "North Central", "South West", "South East", "South South"];
-
-const ACTIVITIES = [
-  { icon: Handshake, title: "Stakeholder engagement", text: "Consultations with traditional rulers, market women leaders and faith leaders." },
-  { icon: Users, title: "Campaign & outreach drives", text: "Grassroots drives in all 774 LGAs and over 8,800 wards." },
-  { icon: Tv, title: "Publicity & media", text: "Sustained coverage on television, radio and in newspapers." },
-  { icon: Shirt, title: "Branding & visibility", text: "Ankara, wrappers, billboards and vehicle branding." },
-  { icon: Smartphone, title: "Social media advocacy", text: "Facebook, X, TikTok and Instagram, with influencers in local languages." },
-  { icon: MessagesSquare, title: "Townhalls & dialogues", text: "Community conversations on women's political participation." },
-  { icon: ShoppingBag, title: "Merchandising", text: "Distribution of campaign T-shirts, caps and bags." },
-  { icon: Music, title: "Community events", text: "Musicians, comedians and cultural troupes carrying the message." },
-  { icon: IdCard, title: "Voter education (PVC drive)", text: "Sensitisation on collecting PVCs and how to vote." },
-];
-
-const IMPACT = [
-  "Increased women voter turnout nationwide.",
-  "Stronger policy representation for women in governance.",
-  "Greater civic knowledge and an empowered electorate.",
-  "Sustained momentum for gender equity in Nigeria's democratic system.",
-];
+const ICONS: Record<ActivityIcon, LucideIcon> = {
+  handshake: Handshake,
+  users: Users,
+  tv: Tv,
+  shirt: Shirt,
+  smartphone: Smartphone,
+  messages: MessagesSquare,
+  "shopping-bag": ShoppingBag,
+  music: Music,
+  "id-card": IdCard,
+  megaphone: Megaphone,
+  radio: Radio,
+  heart: Heart,
+  calendar: Calendar,
+  "map-pin": MapPin,
+};
 
 function WomenVotersDrivePage() {
+  const c = Route.useLoaderData();
   return (
     <article>
       {/* HERO */}
       <header className="relative min-h-[88svh] overflow-hidden bg-primary text-white">
         <img
-          src={WOMEN_VOTERS_PHOTOS.groupOnStage}
-          alt="Pan African Women Projects leaders on stage at the unveiling of the 20 Million Women Voters Drive in Abuja"
+          src={resolveImage(c.hero.image)}
+          alt={c.hero.imageAlt}
           className="absolute inset-0 h-full w-full object-cover animate-ken-burns"
           fetchPriority="high"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/55 to-black/20" />
         <div className="relative z-10 container-pa flex min-h-[88svh] flex-col justify-end pb-16 pt-32">
           <Link to="/news" className="mb-8 inline-flex w-fit items-center gap-2 text-sm text-white/80 hover:text-gold transition-colors">
-            <ArrowLeft className="h-4 w-4" /> All news
+            <ArrowLeft className="h-4 w-4" /> News & Blog
           </Link>
           <div className="flex flex-wrap items-center gap-3">
             <span className="rounded-full bg-green-pa px-3 py-1 text-xs font-bold uppercase tracking-widest text-white">Featured</span>
-            <span className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Nigeria 2027 General Elections</span>
+            {c.hero.badge && <span className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">{c.hero.badge}</span>}
           </div>
           <h1 className="mt-5 max-w-5xl text-4xl md:text-6xl lg:text-7xl font-display leading-[1] text-balance">
-            20 Million Women Voters Drive
+            {c.hero.title}
           </h1>
-          <p className="mt-6 max-w-3xl text-lg md:text-xl text-white/85 text-pretty">
-            Pan African Women Projects has launched a nationwide campaign to mobilise, educate and empower 20 million Nigerian women
-            to collect their PVCs and vote in the 2027 General Elections.
-          </p>
+          {c.hero.intro && <p className="mt-6 max-w-3xl text-lg md:text-xl text-white/85 text-pretty">{c.hero.intro}</p>}
           <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/75">
-            <span className="inline-flex items-center gap-2"><MapPin className="h-4 w-4 text-gold" /> Abuja, Nigeria</span>
-            <span className="inline-flex items-center gap-2"><Calendar className="h-4 w-4 text-gold" /> Campaign: November 2026 – February 2027</span>
+            {c.hero.location && <span className="inline-flex items-center gap-2"><MapPin className="h-4 w-4 text-gold" /> {c.hero.location}</span>}
+            {c.hero.dates && <span className="inline-flex items-center gap-2"><Calendar className="h-4 w-4 text-gold" /> {c.hero.dates}</span>}
           </div>
           <div className="mt-8 flex flex-wrap gap-2">
-            {["Our Voice", "Our Vote", "Our Future"].map((t) => (
+            {c.hero.taglines.map((t) => (
               <span key={t} className="rounded-full border border-gold/60 bg-black/30 px-4 py-2 font-display text-lg italic text-gold backdrop-blur">
                 {t}
               </span>
@@ -130,11 +111,12 @@ function WomenVotersDrivePage() {
       </header>
 
       {/* AS SEEN ON */}
+      {c.asSeenOn.length > 0 && (
       <section className="border-b border-border bg-secondary">
         <div className="container-pa flex flex-col gap-4 py-6 md:flex-row md:items-center">
           <div className="shrink-0 text-xs uppercase tracking-[0.25em] text-muted-foreground font-semibold">As seen on</div>
           <div className="flex flex-wrap gap-x-6 gap-y-2">
-            {AS_SEEN_ON.map((o) => (
+            {c.asSeenOn.map((o) => (
               <a key={o} href="#media" className="font-display text-lg text-primary hover:text-gold transition-colors">
                 {o}
               </a>
@@ -142,104 +124,82 @@ function WomenVotersDrivePage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* STATS */}
+      {c.stats.length > 0 && (
       <section className="bg-primary text-white">
         <div className="container-pa grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-white/10">
-          {STATS.map((s) => (
-            <div key={s.l} className="px-4 py-10 text-center">
-              <div className="text-3xl sm:text-4xl md:text-5xl font-display text-gold whitespace-nowrap">{s.v}</div>
-              <div className="mt-2 text-xs uppercase tracking-[0.2em] text-white/70">{s.l}</div>
+          {c.stats.map((s, i) => (
+            <div key={i} className="px-4 py-10 text-center">
+              <div className="text-3xl sm:text-4xl md:text-5xl font-display text-gold whitespace-nowrap">{s.value}</div>
+              <div className="mt-2 text-xs uppercase tracking-[0.2em] text-white/70">{s.label}</div>
             </div>
           ))}
         </div>
       </section>
+      )}
 
       {/* STORY */}
       <section className="py-20 md:py-28">
         <div className="container-pa grid gap-14 lg:grid-cols-12">
-          <div className="lg:col-span-7 space-y-6 text-lg leading-relaxed text-foreground/85">
-            <p className="text-2xl md:text-3xl font-display leading-snug text-foreground text-pretty">
-              In Abuja, Pan African Women Projects (PAWP) unveiled its flagship civic campaign for the 2027 General Elections:
-              the <strong className="text-primary">20 Million Women Voters Drive</strong>.
-            </p>
-            <p>
-              The campaign runs from November 2026 to February 2027 under the theme <em>“Our Voice, Our Vote, Our Future.”</em> It aims to
-              ensure that Nigerian women not only register, but collect their Permanent Voter Cards (PVCs), turn out on election day and
-              help shape a more inclusive democracy.
-            </p>
-            <p>
-              Speaking at the unveiling, PAWP's Head of Mission, <strong>Dr. (Mrs.) Eno Ben Udensi</strong>, noted that women made up
-              47.5 per cent of registered voters in 2023 but turned out in comparatively low numbers. That gap is what the campaign sets out
-              to close. PAWP will mobilise at the grassroots in all 36 states and the FCT, with women champions in every ward. The
-              organisation stressed that the drive is strictly non-partisan.
-            </p>
-            <p>
-              The keynote address was delivered by <strong>Chief Dr. (Mrs.) Rose Oriaran</strong>, Secretary of the Independent National
-              Electoral Commission (INEC). She encouraged women to make informed choices at the polls and commended the initiative for
-              putting women at the centre of voter mobilisation.
-            </p>
-            <blockquote className="my-10 border-l-4 border-gold pl-6 font-display text-2xl md:text-3xl italic text-primary">
-              To mobilise, educate and empower 20 million Nigerian women to collect their PVCs, participate and vote — ensuring greater
-              female representation and inclusive democracy.
-              <footer className="mt-3 text-sm not-italic font-sans uppercase tracking-widest text-muted-foreground">The campaign goal</footer>
-            </blockquote>
-            <p>
-              The launch drew women leaders, civil society organisations, the National Council of Women Societies (NCWS), market women and
-              community mobilisers from across the country. A cultural troupe set the tone, and participants wore the campaign's green
-              “Your Vote Will Count” caps and T-shirts. National broadcasters covered the event, including NTA, Arise News, TVC News, AIT and
-              Radio Nigeria.
-            </p>
-          </div>
+          <div className="lg:col-span-7 campaign-story post-content" dangerouslySetInnerHTML={{ __html: c.storyHtml }} />
 
           <aside className="lg:col-span-5 space-y-8">
-            <div className="overflow-hidden rounded-3xl">
-              <img src={WOMEN_VOTERS_PHOTOS.podium} alt="Guests at the unveiling ceremony" className="w-full aspect-[3/2] object-cover" loading="lazy" />
-            </div>
-            <div className="rounded-3xl border border-border bg-card p-8">
-              <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Objectives</div>
-              <ul className="mt-5 space-y-4">
-                {OBJECTIVES.map((o, i) => (
-                  <li key={o} className="flex gap-4">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
-                      {i + 1}
-                    </span>
-                    <span className="text-foreground/85">{o}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="rounded-3xl bg-secondary p-8">
-              <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Coverage</div>
-              <p className="mt-3 text-foreground/85">Nationwide: all 36 states and the FCT, across the six geopolitical zones.</p>
-              <div className="mt-5 grid grid-cols-2 gap-2">
-                {ZONES.map((z) => (
-                  <div key={z} className="flex items-center gap-2 rounded-xl bg-white px-3 py-2.5 text-sm font-medium">
-                    <MapPin className="h-4 w-4 shrink-0 text-green-pa" /> {z}
-                  </div>
-                ))}
+            {c.sideImage.src && (
+              <div className="overflow-hidden rounded-3xl">
+                <img src={resolveImage(c.sideImage.src)} alt={c.sideImage.alt} className="w-full aspect-[3/2] object-cover" loading="lazy" />
               </div>
-            </div>
+            )}
+            {c.objectives.length > 0 && (
+              <div className="rounded-3xl border border-border bg-card p-8">
+                <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Objectives</div>
+                <ul className="mt-5 space-y-4">
+                  {c.objectives.map((o, i) => (
+                    <li key={i} className="flex gap-4">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
+                        {i + 1}
+                      </span>
+                      <span className="text-foreground/85">{o}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {(c.coverage.text || c.coverage.zones.length > 0) && (
+              <div className="rounded-3xl bg-secondary p-8">
+                <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Coverage</div>
+                {c.coverage.text && <p className="mt-3 text-foreground/85">{c.coverage.text}</p>}
+                <div className="mt-5 grid grid-cols-2 gap-2">
+                  {c.coverage.zones.map((z) => (
+                    <div key={z} className="flex items-center gap-2 rounded-xl bg-white px-3 py-2.5 text-sm font-medium">
+                      <MapPin className="h-4 w-4 shrink-0 text-green-pa" /> {z}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </aside>
         </div>
       </section>
 
       {/* SPEAKERS */}
+      {c.speakers.length > 0 && (
       <section className="bg-secondary py-20 md:py-28">
         <div className="container-pa">
           <div className="max-w-2xl">
-            <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">At the unveiling</div>
-            <h2 className="mt-4 text-4xl md:text-5xl font-display text-balance">Voices on the podium</h2>
+            <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">{c.speakersHeading.kicker}</div>
+            <h2 className="mt-4 text-4xl md:text-5xl font-display text-balance">{c.speakersHeading.title}</h2>
           </div>
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-6">
-            {WOMEN_VOTERS_SPEAKERS.map((s, i) => (
+            {c.speakers.map((s, i) => (
               <figure
-                key={s.name}
+                key={i}
                 className={`group overflow-hidden rounded-2xl bg-card border border-border ${i < 2 ? "lg:col-span-3" : "lg:col-span-2"} ${i === 4 ? "sm:col-span-2 lg:col-span-2" : ""}`}
               >
                 <div className="overflow-hidden">
                   <img
-                    src={s.img}
+                    src={resolveImage(s.image)}
                     alt={s.name}
                     className="w-full aspect-[3/2] object-cover transition-transform duration-700 group-hover:scale-105"
                     loading="lazy"
@@ -254,76 +214,84 @@ function WomenVotersDrivePage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* MEDIA */}
+      {c.media.length > 0 && (
       <section id="media" className="scroll-mt-24 py-20 md:py-28">
         <div className="container-pa">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="max-w-2xl">
-              <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">In the news</div>
-              <h2 className="mt-4 text-4xl md:text-5xl font-display text-balance">Watch & listen to the coverage</h2>
+              <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">{c.mediaHeading.kicker}</div>
+              <h2 className="mt-4 text-4xl md:text-5xl font-display text-balance">{c.mediaHeading.title}</h2>
             </div>
+            {c.mediaLink.url && (
             <a
-              href="https://radionigeria.gov.ng/2026/11/04/2027-group-mobilises-women-for-increased-electoral-participation/"
+              href={c.mediaLink.url}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex shrink-0 items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-primary hover:border-primary transition-colors"
             >
-              Read on Radio Nigeria <ExternalLink className="h-4 w-4" />
+              {c.mediaLink.label || "Read more"} <ExternalLink className="h-4 w-4" />
             </a>
+            )}
           </div>
           <div className="mt-12 grid gap-8 md:grid-cols-2">
-            {WOMEN_VOTERS_MEDIA.map((m) => (
-              <MediaCard key={m.outlet + m.title} item={m} />
+            {c.media.map((m, i) => (
+              <MediaCard key={i} item={m} />
             ))}
           </div>
         </div>
       </section>
+      )}
 
       {/* ACTIVITIES */}
+      {c.activities.length > 0 && (
       <section className="bg-primary text-white py-20 md:py-28">
         <div className="container-pa">
           <div className="max-w-2xl">
-            <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">How we will reach 20 million women</div>
-            <h2 className="mt-4 text-4xl md:text-5xl font-display text-balance">Key activities</h2>
+            <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">{c.activitiesHeading.kicker}</div>
+            <h2 className="mt-4 text-4xl md:text-5xl font-display text-balance">{c.activitiesHeading.title}</h2>
           </div>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {ACTIVITIES.map(({ icon: Icon, title, text }) => (
-              <div key={title} className="rounded-2xl border border-white/10 bg-white/5 p-6">
-                <Icon className="h-7 w-7 text-gold" />
-                <h3 className="mt-4 text-lg font-semibold">{title}</h3>
-                <p className="mt-1 text-sm text-white/70">{text}</p>
-              </div>
-            ))}
+            {c.activities.map(({ icon, title, text }, i) => {
+              const Icon = ICONS[icon] ?? Megaphone;
+              return (
+                <div key={i} className="rounded-2xl border border-white/10 bg-white/5 p-6">
+                  <Icon className="h-7 w-7 text-gold" />
+                  <h3 className="mt-4 text-lg font-semibold">{title}</h3>
+                  <p className="mt-1 text-sm text-white/70">{text}</p>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
+      )}
 
       {/* GALLERY */}
-      <PhotoGallery />
+      {c.gallery.length > 0 && <PhotoGallery heading={c.galleryHeading} photos={c.gallery} />}
 
       {/* IMPACT + CTA */}
       <section className="bg-secondary py-20 md:py-28">
         <div className="container-pa grid gap-12 lg:grid-cols-2 items-center">
           <div>
-            <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Expected impact</div>
+            <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">{c.impact.kicker}</div>
             <h2 className="mt-4 text-4xl md:text-5xl font-display text-balance">
-              A stronger democracy, <span className="italic text-primary">with women at its centre.</span>
+              {c.impact.title} {c.impact.highlight && <span className="italic text-primary">{c.impact.highlight}</span>}
             </h2>
             <ul className="mt-8 space-y-4">
-              {IMPACT.map((i) => (
+              {c.impact.items.map((item, i) => (
                 <li key={i} className="flex gap-3 text-lg text-foreground/85">
-                  <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-green-pa" /> {i}
+                  <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-green-pa" /> {item}
                 </li>
               ))}
             </ul>
           </div>
           <div className="relative overflow-hidden rounded-3xl bg-gradient-royal p-10 text-white">
             <Megaphone className="h-10 w-10 text-gold" />
-            <h3 className="mt-6 text-3xl md:text-4xl font-display text-balance">Have you collected your PVC?</h3>
-            <p className="mt-4 text-white/80">
-              Join the movement: volunteer as a ward champion, partner with us, or support the drive in your community.
-            </p>
+            <h3 className="mt-6 text-3xl md:text-4xl font-display text-balance">{c.cta.title}</h3>
+            {c.cta.text && <p className="mt-4 text-white/80">{c.cta.text}</p>}
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/register" className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-semibold text-gold-foreground hover:bg-white transition-colors">
                 Join the drive <ArrowRight className="h-4 w-4" />
@@ -342,14 +310,14 @@ function WomenVotersDrivePage() {
   );
 }
 
-function MediaCard({ item }: { item: MediaItem }) {
+function MediaCard({ item }: { item: CampaignMedia }) {
   return (
     <div className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
       {item.kind === "youtube" && (
         <div className="relative aspect-video bg-black">
           <iframe
             className="absolute inset-0 h-full w-full"
-            src={`https://www.youtube-nocookie.com/embed/${item.id}`}
+            src={`https://www.youtube-nocookie.com/embed/${item.youtubeId}`}
             title={`${item.outlet}: ${item.title}`}
             loading="lazy"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -360,7 +328,7 @@ function MediaCard({ item }: { item: MediaItem }) {
       )}
       {item.kind === "video" && (
         <div className="aspect-video bg-black">
-          <video className="h-full w-full" controls preload="none" poster={item.poster} playsInline>
+          <video className="h-full w-full" controls preload="none" poster={resolveImage(item.poster) || undefined} playsInline>
             <source src={item.src} type="video/mp4" />
           </video>
         </div>
@@ -389,27 +357,27 @@ function MediaCard({ item }: { item: MediaItem }) {
   );
 }
 
-function PhotoGallery() {
+function PhotoGallery({ heading, photos }: { heading: CampaignContent["galleryHeading"]; photos: CampaignContent["gallery"] }) {
   const [open, setOpen] = useState<number | null>(null);
-  const total = WOMEN_VOTERS_GALLERY.length;
+  const total = photos.length;
   const go = (d: number) => setOpen((i) => (i === null ? i : (i + d + total) % total));
 
   return (
     <section className="py-20 md:py-28">
       <div className="container-pa">
         <div className="max-w-2xl">
-          <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Photo gallery</div>
-          <h2 className="mt-4 text-4xl md:text-5xl font-display text-balance">Scenes from the unveiling</h2>
+          <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">{heading.kicker}</div>
+          <h2 className="mt-4 text-4xl md:text-5xl font-display text-balance">{heading.title}</h2>
         </div>
         <div className="mt-12 grid grid-cols-2 lg:grid-cols-3 grid-flow-dense auto-rows-[9rem] sm:auto-rows-[12rem] lg:auto-rows-[15rem] gap-3 md:gap-5">
-          {WOMEN_VOTERS_GALLERY.map((p, i) => (
+          {photos.map((p, i) => (
             <button
-              key={p.src}
+              key={i}
               onClick={() => setOpen(i)}
               className={`group overflow-hidden rounded-2xl bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${p.tall ? "row-span-2" : ""} ${i === 0 ? "col-span-2 row-span-2" : ""}`}
               aria-label={`Open photo: ${p.alt}`}
             >
-              <img src={p.src} alt={p.alt} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+              <img src={resolveImage(p.src)} alt={p.alt} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
             </button>
           ))}
         </div>
@@ -430,8 +398,8 @@ function PhotoGallery() {
           ref={(el) => el?.focus()}
         >
           <img
-            src={WOMEN_VOTERS_GALLERY[open].src}
-            alt={WOMEN_VOTERS_GALLERY[open].alt}
+            src={resolveImage(photos[open].src)}
+            alt={photos[open].alt}
             className="max-h-[85vh] max-w-full rounded-lg object-contain"
             onClick={(e) => e.stopPropagation()}
           />

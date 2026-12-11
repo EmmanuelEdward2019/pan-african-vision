@@ -234,3 +234,32 @@
   pointer-events: none;
   color: color-mix(in oklab, var(--foreground) 40%, transparent);
 }
+
+/* ─── Campaign page story (editable rich text, custom styling) ─── */
+.campaign-story { color: color-mix(in oklab, var(--foreground) 85%, transparent); line-height: 1.625; }
+.campaign-story > * + * { margin-top: 1.5rem; }
+.campaign-story > p:first-child {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.4vw, 1.875rem);
+  line-height: 1.375;
+  color: var(--foreground);
+}
+.campaign-story strong { color: inherit; }
+.campaign-story > p:first-child strong { color: var(--primary); }
+.campaign-story blockquote {
+  margin: 2.5rem 0;
+  padding-left: 1.5rem;
+  font-size: clamp(1.5rem, 2.4vw, 1.875rem);
+  line-height: 1.2;
+  color: var(--primary);
+}
+/* A short last line inside a quote reads as its caption ("The campaign goal"). */
+.campaign-story blockquote > p + p:last-child {
+  margin-top: 0.75rem;
+  font-family: var(--font-sans, inherit);
+  font-style: normal;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}

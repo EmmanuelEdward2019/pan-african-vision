@@ -396,3 +396,29 @@ export async function deleteEvent(id: string) {
   const sql = getSql();
   await sql`DELETE FROM events WHERE id = ${id}`;
 }
+
+// ─── Editable page content (key → JSON document) ───
+
+export async function getSiteContent<T>(key: string): Promise<{ data: T; updatedAt: string } | null> {
+  await ensureSchema();
+  const sql = getSql();
+  const [row] = await sql`SELECT data, updated_at FROM site_content WHERE key = ${key}`;
+  return row ? { data: row.data as T, updatedAt: new Date(row.updated_at).toISOString() } : null;
+}
+
+export async function setSiteContent(key: string, data: unknown): Promise<string> {
+  await ensureSchema();
+  const sql = getSql();
+  const [row] = await sql`
+    INSERT INTO site_content (key, data, updated_at) VALUES (${key}, ${JSON.stringify(data)}::jsonb, now())
+    ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()
+    RETURNING updated_at
+  `;
+  return new Date(row.updated_at).toISOString();
+}
+
+export async function deleteSiteContent(key: string): Promise<void> {
+  await ensureSchema();
+  const sql = getSql();
+  await sql`DELETE FROM site_content WHERE key = ${key}`;
+}

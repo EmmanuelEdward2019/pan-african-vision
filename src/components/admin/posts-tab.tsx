@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ExternalLink, FileText, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { ExternalLink, FileText, Megaphone, Pencil, Plus, Search, Trash2 } from "lucide-react";
 
 import { adminDeletePost, adminListPosts } from "@/lib/api/cms.functions";
 import { PostEditor } from "./post-editor";
+import { CampaignEditor } from "./campaign-editor";
+import { CAMPAIGN_SLUG, DEFAULT_CAMPAIGN, resolveImage } from "@/lib/campaign-content";
 
 type PostSummary = {
   id: string;
@@ -28,6 +30,7 @@ export function PostsTab({ token, startNew = false }: { token: string; startNew?
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<string | null | undefined>(startNew ? null : undefined); // undefined = closed, null = new
+  const [campaignOpen, setCampaignOpen] = useState(false);
 
   const load = useCallback(async () => {
     const res = await adminListPosts({ data: { token } });
@@ -77,6 +80,25 @@ export function PostsTab({ token, startNew = false }: { token: string; startNew?
         <button onClick={() => setEditing(null)} className="inline-flex items-center gap-2 bg-primary text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors">
           <Plus className="h-4 w-4" /> Add New Post
         </button>
+      </div>
+
+      <div className="mb-8 flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center">
+        <img src={resolveImage(DEFAULT_CAMPAIGN.listing.image)} alt="" className="h-20 w-32 shrink-0 rounded-lg object-cover bg-slate-100" />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-green-700">
+            <Megaphone className="h-3.5 w-3.5" /> Featured campaign page
+          </div>
+          <div className="mt-1 font-semibold text-slate-900">20 Million Women Voters Drive</div>
+          <p className="text-sm text-slate-500">Pinned at the top of News & Blog. Edit its text, speakers, photos and TV &amp; radio reports.</p>
+        </div>
+        <div className="flex shrink-0 gap-2">
+          <a href={`/news/${CAMPAIGN_SLUG}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold hover:bg-slate-50">
+            <ExternalLink className="h-4 w-4" /> View
+          </a>
+          <button onClick={() => setCampaignOpen(true)} className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90">
+            <Pencil className="h-4 w-4" /> Edit page
+          </button>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-4 mb-6">
@@ -147,6 +169,8 @@ export function PostsTab({ token, startNew = false }: { token: string; startNew?
           </tbody>
         </table>
       </div>
+
+      {campaignOpen && <CampaignEditor token={token} onClose={() => setCampaignOpen(false)} />}
 
       {editing !== undefined && (
         <PostEditor

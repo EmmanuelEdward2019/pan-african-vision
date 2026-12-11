@@ -1,9 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { ArrowRight, Calendar, MapPin, PlayCircle } from "lucide-react";
-import { AS_SEEN_ON, NEWS_POSTS, WOMEN_VOTERS_MEDIA, WOMEN_VOTERS_PHOTOS } from "@/lib/news";
 import { getPublishedPosts } from "@/lib/api/blog.functions";
+import { getCampaignContent } from "@/lib/api/campaign.functions";
+import { resolveImage } from "@/lib/campaign-content";
 import fallbackImage from "@/assets/empowerment.jpg";
+import fallbackOg from "@/assets/20m-women-01.jpeg";
 
 const SITE = "https://www.panafricanwomenprojects.org";
 const TITLE = "News & Blog — Pan African Women Projects";
@@ -11,7 +13,10 @@ const DESCRIPTION =
   "Latest news, campaigns, stories and media coverage from Pan African Women Projects — on women's leadership, democracy, education and development across Africa.";
 
 export const Route = createFileRoute("/news/")({
-  loader: () => getPublishedPosts(),
+  loader: async () => {
+    const [posts, campaign] = await Promise.all([getPublishedPosts(), getCampaignContent()]);
+    return { posts, campaign };
+  },
   head: () => ({
     meta: [
       { title: TITLE },
@@ -19,7 +24,7 @@ export const Route = createFileRoute("/news/")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:url", content: `${SITE}/news` },
-      { property: "og:image", content: WOMEN_VOTERS_PHOTOS.groupOnStage },
+      { property: "og:image", content: `${SITE}${fallbackOg}` },
     ],
     links: [{ rel: "canonical", href: `${SITE}/news` }],
   }),
@@ -29,9 +34,8 @@ export const Route = createFileRoute("/news/")({
 type StoryCard = { key: string; slug: string; img: string; imgAlt: string; cat: string; date: string; title: string; excerpt: string };
 
 function NewsPage() {
-  const posts = Route.useLoaderData();
-  const featured = NEWS_POSTS.find((p) => p.featured) ?? NEWS_POSTS[0];
-  const rest = NEWS_POSTS.filter((p) => p !== featured);
+  const { posts, campaign } = Route.useLoaderData();
+  const featured = campaign.listing;
 
   const stories: StoryCard[] = useMemo(
     () => [
@@ -45,9 +49,8 @@ function NewsPage() {
         title: p.title,
         excerpt: p.excerpt || p.metaDescription,
       })),
-      ...rest.map((p) => ({ key: p.slug, slug: p.slug, img: p.image, imgAlt: "", cat: p.category, date: p.date, title: p.title, excerpt: p.excerpt })),
     ],
-    [posts, rest],
+    [posts],
   );
   const categories = useMemo(() => [...new Set(stories.map((s) => s.cat))].sort(), [stories]);
   const [category, setCategory] = useState("All");
@@ -72,7 +75,7 @@ function NewsPage() {
           >
             <div className="relative overflow-hidden">
               <img
-                src={featured.image}
+                src={resolveImage(featured.image)}
                 alt=""
                 className="h-full min-h-72 w-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
@@ -85,9 +88,9 @@ function NewsPage() {
               <h2 className="mt-4 text-3xl md:text-4xl font-display text-balance leading-tight">{featured.title}</h2>
               <p className="mt-5 text-lg text-muted-foreground">{featured.excerpt}</p>
               <div className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
-                <span className="inline-flex items-center gap-1.5"><Calendar className="h-4 w-4" /> {featured.date}</span>
-                <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4" /> {featured.location}</span>
-                <span className="inline-flex items-center gap-1.5"><PlayCircle className="h-4 w-4" /> {WOMEN_VOTERS_MEDIA.length} TV & radio reports</span>
+                {featured.date && <span className="inline-flex items-center gap-1.5"><Calendar className="h-4 w-4" /> {featured.date}</span>}
+                {featured.location && <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4" /> {featured.location}</span>}
+                {campaign.media.length > 0 && <span className="inline-flex items-center gap-1.5"><PlayCircle className="h-4 w-4" /> {campaign.media.length} TV & radio reports</span>}
               </div>
               <span className="mt-8 inline-flex items-center gap-2 font-semibold text-primary link-underline w-fit">
                 Read the full story <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -95,14 +98,16 @@ function NewsPage() {
             </div>
           </Link>
 
+          {campaign.asSeenOn.length > 0 && (
           <div className="mt-8 flex flex-col gap-3 rounded-2xl bg-secondary px-6 py-5 md:flex-row md:items-center">
             <div className="shrink-0 text-xs uppercase tracking-[0.25em] text-muted-foreground font-semibold">Covered by</div>
             <div className="flex flex-wrap gap-x-6 gap-y-1">
-              {AS_SEEN_ON.map((o) => (
+              {campaign.asSeenOn.map((o) => (
                 <span key={o} className="font-display text-lg text-primary">{o}</span>
               ))}
             </div>
           </div>
+          )}
         </div>
       </section>
 
@@ -154,9 +159,9 @@ function NewsPage() {
 
       <section className="pb-24">
         <div className="container-pa grid gap-4 grid-cols-2 md:grid-cols-4">
-          {[WOMEN_VOTERS_PHOTOS.crowd, WOMEN_VOTERS_PHOTOS.stageAddress, WOMEN_VOTERS_PHOTOS.capsAudience, WOMEN_VOTERS_PHOTOS.pvcBanner].map((src) => (
-            <Link key={src} to="/news/20-million-women-voters-drive" className="overflow-hidden rounded-2xl">
-              <img src={src} alt="Scenes from the 20 Million Women Voters Drive unveiling" className="aspect-square w-full object-cover transition-transform duration-700 hover:scale-105" loading="lazy" />
+          {campaign.gallery.filter((g) => g.src !== featured.image).slice(0, 4).map((g) => (
+            <Link key={g.src} to="/news/20-million-women-voters-drive" className="overflow-hidden rounded-2xl">
+              <img src={resolveImage(g.src)} alt={g.alt} className="aspect-square w-full object-cover transition-transform duration-700 hover:scale-105" loading="lazy" />
             </Link>
           ))}
         </div>

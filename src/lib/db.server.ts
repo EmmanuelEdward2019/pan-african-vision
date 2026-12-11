@@ -114,6 +114,15 @@ export async function ensureSchema() {
         `,
       )
       .then(() => sql`CREATE INDEX IF NOT EXISTS events_published ON events (status, starts_at)`)
+      .then(
+        () => sql`
+          CREATE TABLE IF NOT EXISTS site_content (
+            key         TEXT PRIMARY KEY,
+            data        JSONB NOT NULL,
+            updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+          )
+        `,
+      )
       .then(() => undefined);
     schemaReady.catch(() => {
       schemaReady = undefined;
