@@ -1,20 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Fragment, useState, useEffect, useMemo } from "react";
-import {
-  seedIfNeeded, authenticate, isSuperAdmin,
-  getEvents, saveEvent, deleteEvent,
-  getTokens, addToken, removeToken,
-  type EventItem, type Submission,
-} from "@/lib/admin-store";
 import { getAdminDonations, getAdminSubmissions, verifyAdminToken } from "@/lib/api/admin.functions";
 import { adminSetSubmissionStatus } from "@/lib/api/cms.functions";
 import { downloadCsv } from "@/lib/csv";
 import { OverviewTab } from "@/components/admin/overview-tab";
 import { PostsTab } from "@/components/admin/posts-tab";
 import { MediaGrid } from "@/components/admin/media-library";
+import { EventsTab } from "@/components/admin/events-tab";
 import {
-  Search, Plus, Pencil, Trash2, LogOut, FileText, CalendarDays,
-  Inbox, Heart, Settings, ChevronLeft, ChevronRight, X, Key, Copy, Check, RefreshCw,
+  Search, LogOut, FileText, CalendarDays,
+  Inbox, Heart, ChevronLeft, ChevronRight, Key, RefreshCw,
   LayoutDashboard, Images, Download, CheckCircle2, Circle, ExternalLink,
 } from "lucide-react";
 
@@ -32,29 +27,32 @@ export const Route = createFileRoute("/admin")({
 
 function AdminPage() {
   const [token, setToken] = useState("");
-  const [session, setSession] = useState<{ valid: boolean; isSuperAdmin: boolean } | null>(null);
+  const [signedIn, setSignedIn] = useState(false);
   const [inputToken, setInputToken] = useState("");
   const [error, setError] = useState("");
+  const [checking, setChecking] = useState(false);
 
-  // Local tokens work as before; the server-held ADMIN_TOKEN signs in as
-  // super admin and is the only token that can read donation records.
-  const resolveSession = async (t: string) => {
-    const local = authenticate(t);
-    if (local.valid) return local;
+  // The only valid token is the ADMIN_TOKEN held on the server (Vercel env).
+  const checkToken = async (t: string) => {
     try {
       const { valid } = await verifyAdminToken({ data: { token: t } });
-      return { valid, isSuperAdmin: valid };
+      return valid;
     } catch {
-      return { valid: false, isSuperAdmin: false };
+      return false;
     }
   };
 
   useEffect(() => {
-    seedIfNeeded();
+    // Clear data left behind by the old browser-only admin (tokens, seed content).
+    try {
+      for (const key of Object.keys(localStorage)) if (key.startsWith("pawp_")) localStorage.removeItem(key);
+    } catch { /* storage unavailable */ }
+
     const saved = sessionStorage.getItem("pawp_admin_session");
     if (saved) {
-      resolveSession(saved).then((auth) => {
-        if (auth.valid) { setToken(saved); setSession(auth); }
+      checkToken(saved).then((ok) => {
+        if (ok) { setToken(saved); setSignedIn(true); }
+        else sessionStorage.removeItem("pawp_admin_session");
       });
     }
   }, []);
@@ -62,10 +60,13 @@ function AdminPage() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     const t = inputToken.trim();
-    const auth = await resolveSession(t);
-    if (auth.valid) {
+    if (!t) return;
+    setChecking(true);
+    const ok = await checkToken(t);
+    setChecking(false);
+    if (ok) {
       setToken(t);
-      setSession(auth);
+      setSignedIn(true);
       sessionStorage.setItem("pawp_admin_session", t);
       setError("");
     } else {
@@ -75,21 +76,21 @@ function AdminPage() {
 
   const handleLogout = () => {
     setToken("");
-    setSession(null);
+    setSignedIn(false);
     sessionStorage.removeItem("pawp_admin_session");
   };
 
-  if (!session?.valid) {
-    return <LoginScreen inputToken={inputToken} setInputToken={setInputToken} error={error} onSubmit={handleLogin} />;
+  if (!signedIn) {
+    return <LoginScreen inputToken={inputToken} setInputToken={setInputToken} error={error} checking={checking} onSubmit={handleLogin} />;
   }
 
-  return <Dashboard token={token} session={session} onLogout={handleLogout} />;
+  return <Dashboard token={token} onLogout={handleLogout} />;
 }
 
 // ─── Login Screen ───
 
-function LoginScreen({ inputToken, setInputToken, error, onSubmit }: {
-  inputToken: string; setInputToken: (v: string) => void; error: string; onSubmit: (e: React.FormEvent) => void;
+function LoginScreen({ inputToken, setInputToken, error, checking, onSubmit }: {
+  inputToken: string; setInputToken: (v: string) => void; error: string; checking: boolean; onSubmit: (e: React.FormEvent) => void;
 }) {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center p-4">
@@ -114,8 +115,8 @@ function LoginScreen({ inputToken, setInputToken, error, onSubmit }: {
             />
           </div>
           {error && <p className="text-red-400 text-sm">{error}</p>}
-          <button type="submit" className="w-full h-12 bg-gold hover:bg-gold/90 text-white font-semibold rounded-xl transition-colors">
-            Sign In
+          <button type="submit" disabled={checking} className="w-full h-12 bg-gold hover:bg-gold/90 disabled:opacity-60 text-white font-semibold rounded-xl transition-colors">
+            {checking ? "Checking…" : "Sign In"}
           </button>
         </form>
       </div>
@@ -125,24 +126,20 @@ function LoginScreen({ inputToken, setInputToken, error, onSubmit }: {
 
 // ─── Dashboard ───
 
-type Tab = "overview" | "blog" | "media" | "events" | "submissions" | "donations" | "settings";
-const TABS: { key: Tab; label: string; icon: typeof FileText; superOnly?: boolean }[] = [
+type Tab = "overview" | "blog" | "media" | "events" | "submissions" | "donations";
+const TABS: { key: Tab; label: string; icon: typeof FileText }[] = [
   { key: "overview", label: "Overview", icon: LayoutDashboard },
   { key: "blog", label: "Blog Posts", icon: FileText },
   { key: "media", label: "Media Library", icon: Images },
   { key: "events", label: "Events", icon: CalendarDays },
   { key: "submissions", label: "Submissions", icon: Inbox },
   { key: "donations", label: "Donations", icon: Heart },
-  { key: "settings", label: "Settings", icon: Settings, superOnly: true },
 ];
 
-function Dashboard({ token, session, onLogout }: {
-  token: string; session: { valid: boolean; isSuperAdmin: boolean }; onLogout: () => void;
-}) {
+function Dashboard({ token, onLogout }: { token: string; onLogout: () => void }) {
   const [tab, setTab] = useState<Tab>("overview");
   const [startNewPost, setStartNewPost] = useState(false);
   const goTo = (t: Tab) => { setStartNewPost(false); setTab(t); };
-  const visibleTabs = TABS.filter((t) => !t.superOnly || session.isSuperAdmin);
 
   return (
     <div className="min-h-screen bg-slate-50 flex">
@@ -150,10 +147,10 @@ function Dashboard({ token, session, onLogout }: {
       <aside className="w-64 bg-slate-900 text-white flex flex-col shrink-0 fixed inset-y-0 left-0 z-50">
         <div className="p-6 border-b border-white/10">
           <h2 className="text-lg font-bold">PAWP Admin</h2>
-          <p className="text-xs text-slate-400 mt-1">{session.isSuperAdmin ? "Super Admin" : "Admin"}</p>
+          <p className="text-xs text-slate-400 mt-1">Administrator</p>
         </div>
         <nav className="flex-1 p-4 space-y-1">
-          {visibleTabs.map(({ key, label, icon: Icon }) => (
+          {TABS.map(({ key, label, icon: Icon }) => (
             <button
               key={key}
               onClick={() => goTo(key)}
@@ -185,133 +182,10 @@ function Dashboard({ token, session, onLogout }: {
             <MediaGrid token={token} />
           </div>
         )}
-        {tab === "events" && <EventsTab />}
+        {tab === "events" && <EventsTab token={token} />}
         {tab === "submissions" && <SubmissionsTab token={token} />}
         {tab === "donations" && <DonationsTab token={token} />}
-        {tab === "settings" && session.isSuperAdmin && <SettingsTab />}
       </main>
-    </div>
-  );
-}
-
-// ─── Events Tab ───
-
-function EventsTab() {
-  const [events, setEvents] = useState<EventItem[]>([]);
-  const [editing, setEditing] = useState<EventItem | null>(null);
-  const [creating, setCreating] = useState(false);
-
-  useEffect(() => { setEvents(getEvents()); }, []);
-
-  const handleSave = (ev: Omit<EventItem, "id"> & { id?: string }) => {
-    saveEvent(ev);
-    setEvents(getEvents());
-    setEditing(null);
-    setCreating(false);
-  };
-
-  const handleDelete = (id: string) => {
-    if (!confirm("Delete this event?")) return;
-    deleteEvent(id);
-    setEvents(getEvents());
-  };
-
-  return (
-    <div>
-      <div className="flex items-center justify-between mb-8">
-        <h1 className="text-2xl font-bold">Events</h1>
-        <button onClick={() => { setCreating(true); setEditing(null); }} className="inline-flex items-center gap-2 bg-primary text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-primary/90 transition-colors">
-          <Plus className="h-4 w-4" /> New Event
-        </button>
-      </div>
-
-      {(creating || editing) && (
-        <EventForm initial={editing} onSave={handleSave} onCancel={() => { setCreating(false); setEditing(null); }} />
-      )}
-
-      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-slate-50 border-b">
-            <tr>
-              <th className="text-left px-6 py-4 font-semibold text-slate-600">Title</th>
-              <th className="text-left px-6 py-4 font-semibold text-slate-600">Location</th>
-              <th className="text-left px-6 py-4 font-semibold text-slate-600">Date</th>
-              <th className="text-right px-6 py-4 font-semibold text-slate-600">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {events.map((ev) => (
-              <tr key={ev.id} className="hover:bg-slate-50 transition-colors">
-                <td className="px-6 py-4 font-medium max-w-xs truncate">{ev.title}</td>
-                <td className="px-6 py-4 text-slate-500">{ev.location}</td>
-                <td className="px-6 py-4 text-slate-500">{ev.date}</td>
-                <td className="px-6 py-4 text-right space-x-2">
-                  <button onClick={() => { setEditing(ev); setCreating(false); }} className="p-2 hover:bg-slate-100 rounded-lg transition-colors"><Pencil className="h-4 w-4 text-slate-500" /></button>
-                  <button onClick={() => handleDelete(ev.id)} className="p-2 hover:bg-red-50 rounded-lg transition-colors"><Trash2 className="h-4 w-4 text-red-500" /></button>
-                </td>
-              </tr>
-            ))}
-            {events.length === 0 && <tr><td colSpan={4} className="px-6 py-12 text-center text-slate-400">No events yet.</td></tr>}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
-function EventForm({ initial, onSave, onCancel }: {
-  initial: EventItem | null; onSave: (e: Omit<EventItem, "id"> & { id?: string }) => void; onCancel: () => void;
-}) {
-  const [title, setTitle] = useState(initial?.title ?? "");
-  const [date, setDate] = useState(initial?.date ?? "");
-  const [location, setLocation] = useState(initial?.location ?? "");
-  const [theme, setTheme] = useState(initial?.theme ?? "");
-  const [preview, setPreview] = useState(initial?.preview ?? "");
-  const [content, setContent] = useState(initial?.content ?? "");
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSave({ id: initial?.id, title, date, location, theme, preview, content });
-  };
-
-  return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-8 mb-8">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-lg font-bold">{initial ? "Edit Event" : "Create New Event"}</h2>
-        <button onClick={onCancel} className="p-2 hover:bg-slate-100 rounded-lg"><X className="h-5 w-5" /></button>
-      </div>
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">Title</label>
-          <input value={title} onChange={(e) => setTitle(e.target.value)} required className="w-full h-11 px-4 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary" />
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div>
-            <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">Date</label>
-            <input value={date} onChange={(e) => setDate(e.target.value)} required className="w-full h-11 px-4 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary" />
-          </div>
-          <div>
-            <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">Location</label>
-            <input value={location} onChange={(e) => setLocation(e.target.value)} required className="w-full h-11 px-4 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary" />
-          </div>
-          <div>
-            <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">Theme</label>
-            <input value={theme} onChange={(e) => setTheme(e.target.value)} required className="w-full h-11 px-4 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary" />
-          </div>
-        </div>
-        <div>
-          <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">Preview</label>
-          <input value={preview} onChange={(e) => setPreview(e.target.value)} required className="w-full h-11 px-4 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary" />
-        </div>
-        <div>
-          <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">Content</label>
-          <textarea value={content} onChange={(e) => setContent(e.target.value)} rows={5} required className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary resize-y" />
-        </div>
-        <div className="flex gap-3 pt-2">
-          <button type="submit" className="bg-primary text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-primary/90">{initial ? "Update" : "Create"}</button>
-          <button type="button" onClick={onCancel} className="border border-slate-200 px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-50">Cancel</button>
-        </div>
-      </form>
     </div>
   );
 }
@@ -321,7 +195,15 @@ function EventForm({ initial, onSave, onCancel }: {
 const SUB_FILTERS = ["All", "Contact", "Volunteer", "Member"] as const;
 const PAGE_SIZE = 10;
 
-type SubmissionWithStatus = Submission & { status: "new" | "handled" };
+type SubmissionWithStatus = {
+  id: string;
+  type: "contact" | "volunteer" | "member";
+  name: string;
+  email: string;
+  date: string;
+  details: Record<string, string>;
+  status: "new" | "handled";
+};
 
 function SubmissionsTab({ token }: { token: string }) {
   const [submissions, setSubmissions] = useState<SubmissionWithStatus[]>([]);
@@ -669,72 +551,6 @@ function DonationsTab({ token }: { token: string }) {
           </div>
         </div>
       )}
-    </div>
-  );
-}
-
-// ─── Settings Tab ───
-
-function SettingsTab() {
-  const [tokens, setTokens] = useState<string[]>([]);
-  const [copied, setCopied] = useState<string | null>(null);
-
-  useEffect(() => { setTokens(getTokens()); }, []);
-
-  const handleGenerate = () => {
-    const t = addToken();
-    setTokens(getTokens());
-    setCopied(t);
-    setTimeout(() => setCopied(null), 3000);
-  };
-
-  const handleRevoke = (t: string) => {
-    if (!confirm("Revoke this token? The admin using it will lose access.")) return;
-    removeToken(t);
-    setTokens(getTokens());
-  };
-
-  const copyToClipboard = (t: string) => {
-    navigator.clipboard.writeText(t);
-    setCopied(t);
-    setTimeout(() => setCopied(null), 2000);
-  };
-
-  return (
-    <div>
-      <h1 className="text-2xl font-bold mb-8">Settings & Token Management</h1>
-
-      <div className="bg-white rounded-2xl border border-slate-200 p-8 max-w-2xl">
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h2 className="text-lg font-bold">Access Tokens</h2>
-            <p className="text-sm text-slate-500 mt-1">Generate tokens for other admins to access this dashboard.</p>
-          </div>
-          <button onClick={handleGenerate} className="inline-flex items-center gap-2 bg-gold text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-gold/90 transition-colors">
-            <Key className="h-4 w-4" /> Generate Token
-          </button>
-        </div>
-
-        {tokens.length === 0 ? (
-          <p className="text-slate-400 text-sm py-8 text-center">No tokens generated yet.</p>
-        ) : (
-          <div className="space-y-3">
-            {tokens.map((t) => (
-              <div key={t} className="flex items-center justify-between bg-slate-50 rounded-xl px-5 py-3">
-                <code className="text-sm font-mono text-slate-700">{t}</code>
-                <div className="flex gap-2">
-                  <button onClick={() => copyToClipboard(t)} className="p-2 hover:bg-slate-200 rounded-lg transition-colors">
-                    {copied === t ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4 text-slate-400" />}
-                  </button>
-                  <button onClick={() => handleRevoke(t)} className="p-2 hover:bg-red-50 rounded-lg transition-colors">
-                    <Trash2 className="h-4 w-4 text-red-500" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
     </div>
   );
 }

@@ -278,3 +278,118 @@ export async function getOverviewStats() {
     })),
   };
 }
+
+// ─── Events ───
+
+export type GalleryImage = { url: string; alt: string };
+
+export type EventRecord = {
+  id: string;
+  slug: string;
+  title: string;
+  theme: string;
+  summary: string;
+  contentHtml: string;
+  location: string;
+  startsAt: string;
+  endsAt: string | null;
+  coverImage: string;
+  coverImageAlt: string;
+  gallery: GalleryImage[];
+  registrationUrl: string;
+  featured: boolean;
+  status: "draft" | "published";
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type EventInput = Omit<EventRecord, "id" | "slug" | "createdAt" | "updatedAt"> & { id?: string; slug: string };
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function toEvent(r: any): EventRecord {
+  return {
+    id: String(r.id),
+    slug: r.slug,
+    title: r.title,
+    theme: r.theme,
+    summary: r.summary,
+    contentHtml: r.content_html ?? "",
+    location: r.location,
+    startsAt: new Date(r.starts_at).toISOString(),
+    endsAt: r.ends_at ? new Date(r.ends_at).toISOString() : null,
+    coverImage: r.cover_image,
+    coverImageAlt: r.cover_image_alt,
+    gallery: Array.isArray(r.gallery) ? r.gallery : [],
+    registrationUrl: r.registration_url,
+    featured: !!r.featured,
+    status: r.status === "published" ? "published" : "draft",
+    createdAt: new Date(r.created_at).toISOString(),
+    updatedAt: new Date(r.updated_at).toISOString(),
+  };
+}
+
+async function uniqueEventSlug(base: string, excludeId?: string) {
+  const sql = getSql();
+  const rows = await sql`
+    SELECT slug FROM events
+    WHERE (slug = ${base} OR slug LIKE ${base + "-%"}) AND (${excludeId ?? null}::bigint IS NULL OR id <> ${excludeId ?? null}::bigint)
+  `;
+  const taken = new Set(rows.map((r) => r.slug as string));
+  if (!taken.has(base)) return base;
+  for (let i = 2; ; i++) if (!taken.has(`${base}-${i}`)) return `${base}-${i}`;
+}
+
+export async function listAllEvents(): Promise<EventRecord[]> {
+  await ensureSchema();
+  const sql = getSql();
+  const rows = await sql`SELECT * FROM events ORDER BY starts_at DESC`;
+  return rows.map(toEvent);
+}
+
+export async function getEventById(id: string): Promise<EventRecord | null> {
+  await ensureSchema();
+  const sql = getSql();
+  const [row] = await sql`SELECT * FROM events WHERE id = ${id}`;
+  return row ? toEvent(row) : null;
+}
+
+export async function listPublishedEvents(): Promise<EventRecord[]> {
+  await ensureSchema();
+  const sql = getSql();
+  const rows = await sql`SELECT * FROM events WHERE status = 'published' ORDER BY starts_at DESC`;
+  return rows.map(toEvent);
+}
+
+export async function saveEvent(e: EventInput): Promise<EventRecord> {
+  await ensureSchema();
+  const sql = getSql();
+  const slug = await uniqueEventSlug(e.slug, e.id);
+  const gallery = JSON.stringify(e.gallery);
+  if (e.id) {
+    const [row] = await sql`
+      UPDATE events SET
+        slug = ${slug}, title = ${e.title}, theme = ${e.theme}, summary = ${e.summary},
+        content_html = ${e.contentHtml}, location = ${e.location}, starts_at = ${e.startsAt}, ends_at = ${e.endsAt},
+        cover_image = ${e.coverImage}, cover_image_alt = ${e.coverImageAlt}, gallery = ${gallery}::jsonb,
+        registration_url = ${e.registrationUrl}, featured = ${e.featured}, status = ${e.status}, updated_at = now()
+      WHERE id = ${e.id}
+      RETURNING *
+    `;
+    if (!row) throw new Error("Event not found");
+    return toEvent(row);
+  }
+  const [row] = await sql`
+    INSERT INTO events (slug, title, theme, summary, content_html, location, starts_at, ends_at, cover_image,
+                        cover_image_alt, gallery, registration_url, featured, status)
+    VALUES (${slug}, ${e.title}, ${e.theme}, ${e.summary}, ${e.contentHtml}, ${e.location}, ${e.startsAt}, ${e.endsAt},
+            ${e.coverImage}, ${e.coverImageAlt}, ${gallery}::jsonb, ${e.registrationUrl}, ${e.featured}, ${e.status})
+    RETURNING *
+  `;
+  return toEvent(row);
+}
+
+export async function deleteEvent(id: string) {
+  await ensureSchema();
+  const sql = getSql();
+  await sql`DELETE FROM events WHERE id = ${id}`;
+}

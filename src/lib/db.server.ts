@@ -90,6 +90,30 @@ export async function ensureSchema() {
           )
         `,
       )
+      .then(
+        () => sql`
+          CREATE TABLE IF NOT EXISTS events (
+            id               BIGSERIAL PRIMARY KEY,
+            slug             TEXT NOT NULL UNIQUE,
+            title            TEXT NOT NULL,
+            theme            TEXT NOT NULL DEFAULT '',
+            summary          TEXT NOT NULL DEFAULT '',
+            content_html     TEXT NOT NULL DEFAULT '',
+            location         TEXT NOT NULL DEFAULT '',
+            starts_at        TIMESTAMPTZ NOT NULL,
+            ends_at          TIMESTAMPTZ,
+            cover_image      TEXT NOT NULL DEFAULT '',
+            cover_image_alt  TEXT NOT NULL DEFAULT '',
+            gallery          JSONB NOT NULL DEFAULT '[]'::jsonb,
+            registration_url TEXT NOT NULL DEFAULT '',
+            featured         BOOLEAN NOT NULL DEFAULT false,
+            status           TEXT NOT NULL DEFAULT 'draft',
+            created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+            updated_at       TIMESTAMPTZ NOT NULL DEFAULT now()
+          )
+        `,
+      )
+      .then(() => sql`CREATE INDEX IF NOT EXISTS events_published ON events (status, starts_at)`)
       .then(() => undefined);
     schemaReady.catch(() => {
       schemaReady = undefined;

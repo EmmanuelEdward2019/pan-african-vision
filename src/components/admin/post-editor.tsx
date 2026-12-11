@@ -430,7 +430,7 @@ function Divider() {
   return <span className="mx-1 h-6 w-px bg-slate-200" />;
 }
 
-function Toolbar({ editor, onLink, onYoutube, onImageUpload, onImageLibrary, onImageUrl }: {
+export function Toolbar({ editor, onLink, onYoutube, onImageUpload, onImageLibrary, onImageUrl }: {
   editor: Editor;
   onLink: () => void;
   onYoutube: () => void;
@@ -814,7 +814,7 @@ function SeoSidebar({ state, update, seo }: {
 
 // ─── Dialogs ───
 
-function InputDialog({ title, label, placeholder, initial = "", secondLabel, onSubmit, onClose }: {
+export function InputDialog({ title, label, placeholder, initial = "", secondLabel, onSubmit, onClose }: {
   title: string;
   label: string;
   placeholder?: string;

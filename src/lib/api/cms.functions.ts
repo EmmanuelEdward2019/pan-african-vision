@@ -3,8 +3,12 @@ import { z } from "zod";
 
 import { isServerAdminToken } from "../admin-auth.server";
 import {
+  deleteEvent,
   deleteMediaRow,
   deletePost,
+  getEventById,
+  listAllEvents,
+  saveEvent,
   getOverviewStats,
   getPostById,
   listAllPosts,
@@ -139,3 +143,64 @@ export const adminSetSubmissionStatus = createServerFn({ method: "POST" })
   .handler(({ data }) =>
     run(async () => (requireAdmin(data.token), setSubmissionStatus(data.id, data.status))),
   );
+
+// ─── Events ───
+
+export const adminListEvents = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ token }))
+  .handler(({ data }) => run(async () => (requireAdmin(data.token), listAllEvents())));
+
+export const adminGetEvent = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ token, id: z.string().regex(/^\d+$/) }))
+  .handler(({ data }) =>
+    run(async () => {
+      requireAdmin(data.token);
+      const ev = await getEventById(data.id);
+      if (!ev) throw new Error("Event not found");
+      return ev;
+    }),
+  );
+
+const httpsUrl = z.string().trim().max(1000).refine((u) => !u || /^https:\/\//i.test(u), "Must be an https:// link");
+
+const eventSchema = z.object({
+  id: z.string().regex(/^\d+$/).optional(),
+  title: z.string().trim().min(1, "Title is required").max(200),
+  theme: z.string().max(200).default(""),
+  summary: z.string().max(600).default(""),
+  contentHtml: z.string().max(500_000).default(""),
+  location: z.string().max(200).default(""),
+  startsAt: z.string().datetime({ offset: true }),
+  endsAt: z.string().datetime({ offset: true }).nullable().default(null),
+  coverImage: httpsUrl.default(""),
+  coverImageAlt: z.string().max(300).default(""),
+  gallery: z.array(z.object({ url: httpsUrl, alt: z.string().max(300).default("") })).max(100).default([]),
+  registrationUrl: httpsUrl.default(""),
+  featured: z.boolean().default(false),
+  status: z.enum(["draft", "published"]),
+});
+
+export const adminSaveEvent = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ token, event: eventSchema }))
+  .handler(({ data }) =>
+    run(async () => {
+      requireAdmin(data.token);
+      const e = data.event;
+      if (e.endsAt && new Date(e.endsAt) < new Date(e.startsAt)) throw new Error("The end date must be after the start date.");
+      return saveEvent({
+        ...e,
+        slug: slugify(e.title) || `event-${Date.now()}`,
+        title: toPlainText(e.title),
+        theme: toPlainText(e.theme),
+        summary: toPlainText(e.summary),
+        location: toPlainText(e.location),
+        contentHtml: sanitizePostHtml(e.contentHtml),
+        coverImageAlt: toPlainText(e.coverImageAlt),
+        gallery: e.gallery.filter((g) => g.url).map((g) => ({ url: g.url, alt: toPlainText(g.alt) })),
+      });
+    }),
+  );
+
+export const adminDeleteEvent = createServerFn({ method: "POST" })
+  .inputValidator(z.object({ token, id: z.string().regex(/^\d+$/) }))
+  .handler(({ data }) => run(async () => (requireAdmin(data.token), deleteEvent(data.id))));

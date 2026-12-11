@@ -5,7 +5,7 @@ export function EventCard({ event, index }: { event: any; index: number }) {
   const [expanded, setExpanded] = useState(index === 0);
 
   return (
-    <div className={`bg-card rounded-3xl border ${expanded ? 'border-primary/20 shadow-lg' : 'border-border shadow-sm'} overflow-hidden transition-all duration-300`}>
+    <div id={event.id} className={`scroll-mt-28 bg-card rounded-3xl border ${expanded ? 'border-primary/20 shadow-lg' : 'border-border shadow-sm'} overflow-hidden transition-all duration-300`}>
       <div 
         className="p-6 md:p-8 lg:p-10 cursor-pointer flex flex-col md:flex-row md:items-start justify-between gap-6 hover:bg-secondary/30 transition-colors"
         onClick={() => setExpanded(!expanded)}
@@ -72,12 +72,16 @@ export function EventCard({ event, index }: { event: any; index: number }) {
             <div className="mt-12">
               <h4 className="font-display text-2xl mb-6 text-primary">Event Gallery</h4>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                {event.gallery.map((img: string, i: number) => (
+                {event.gallery.map((item: string | { url: string; alt?: string }, i: number) => {
+                  const img = typeof item === "string" ? item : item.url;
+                  const alt = (typeof item === "string" ? "" : item.alt) || `${event.title} photo ${i + 1}`;
+                  return (
                   <div key={i} className="rounded-xl overflow-hidden shadow-sm bg-black/5 group cursor-pointer aspect-square relative">
-                    <img src={img} alt={`Gallery ${i}`} className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" loading="lazy" />
+                    <img src={img} alt={alt} className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" loading="lazy" />
                     <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/20 transition-colors duration-300" />
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}

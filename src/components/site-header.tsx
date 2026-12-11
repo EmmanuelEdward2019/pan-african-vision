@@ -18,6 +18,7 @@ const nav = [
   { label: "Projects", to: "/projects" },
   { label: "Events", to: "/events" },
   { label: "News", to: "/news" },
+  { label: "Blog", to: "/blog" },
   { label: "Observation Mission", to: "/observation" },
   { label: "Gallery", to: "/gallery" },
 
@@ -44,10 +45,10 @@ export function SiteHeader() {
     >
       <div className="container-pa flex h-20 items-center justify-between">
         <Link to="/" className="flex items-center gap-3">
-          <img src={logo} alt="Pan African Women Projects" className="h-14 w-auto object-contain" />
+          <img src={logo} alt="Pan African Women Projects" className="h-12 xl:h-14 w-auto object-contain" />
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-5 xl:gap-7">
+        <nav className="hidden lg:flex items-center gap-3.5 xl:gap-7">
           {nav.map((item) => {
             const active = pathname === item.to || (item.to !== "/" && pathname.startsWith(item.to));
             const textColor = "text-foreground";
@@ -55,7 +56,7 @@ export function SiteHeader() {
               <div key={item.to} className="group relative">
                 <Link
                   to={item.to}
-                  className={`flex items-center gap-1 text-sm font-medium transition-colors ${textColor} hover:text-gold ${active ? "text-gold!" : ""}`}
+                  className={`flex items-center gap-1 whitespace-nowrap text-[13px] xl:text-sm font-medium transition-colors ${textColor} hover:text-gold ${active ? "text-gold!" : ""}`}
                 >
                   {item.label}
                   {item.children && <ChevronDown className="h-3.5 w-3.5" />}
@@ -76,11 +77,11 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <div className="hidden lg:flex items-center gap-3">
-          <Link to="/register" className="text-sm font-semibold text-foreground hover:text-gold transition-colors mr-2">
+        <div className="hidden lg:flex items-center gap-2 xl:gap-3 shrink-0">
+          <Link to="/register" className="text-[13px] xl:text-sm font-semibold text-foreground hover:text-gold transition-colors mr-1 xl:mr-2">
             Register
           </Link>
-          <Link to="/donate" className="rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-gold-foreground hover:bg-orange-pa hover:text-white transition-colors">
+          <Link to="/donate" className="rounded-full bg-gold px-4 xl:px-5 py-2.5 text-[13px] xl:text-sm font-semibold text-gold-foreground hover:bg-orange-pa hover:text-white transition-colors">
             Donate
           </Link>
         </div>
