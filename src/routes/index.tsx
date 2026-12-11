@@ -31,9 +31,11 @@ import maternityCenter2 from "@/assets/maternity Center2.jpeg";
 import africaMap from "@/assets/Pan African.png";
 import { OrgansSection } from "@/components/organs-section";
 import { EventCarousel } from "@/components/event-carousel";
+import { getEventsPageContent } from "@/lib/api/events-page.functions";
 import { AS_SEEN_ON, WOMEN_VOTERS_PHOTOS } from "@/lib/news";
 
 export const Route = createFileRoute("/")({
+  loader: () => getEventsPageContent(),
   head: () => ({
     meta: [
       { title: "Pan African Women Projects — Empowering Africa" },
@@ -170,6 +172,7 @@ const SLIDES: Slide[] = [
 ];
 
 function HomePage() {
+  const eventsPage = Route.useLoaderData();
   const [slide, setSlide] = useState(0);
   useEffect(() => {
     const t = setInterval(() => setSlide((s) => (s + 1) % SLIDES.length), 6500);
@@ -494,7 +497,7 @@ function HomePage() {
         </div>
       </section>
 
-      <EventCarousel />
+      <EventCarousel content={eventsPage.carousel} />
 
       {/* CTA */}
       <section className="relative overflow-hidden bg-gradient-royal text-white py-24 md:py-32">

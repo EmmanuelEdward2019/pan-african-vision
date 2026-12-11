@@ -48,20 +48,20 @@ export function EventCard({ event, index }: { event: any; index: number }) {
 
           {event.download && (
             <div className="mt-8 flex">
-              <a href={event.download} download className="inline-flex items-center gap-2 rounded-full bg-gold px-8 py-3.5 font-semibold text-gold-foreground hover:bg-gold/90 transition-colors shadow-sm">
+              <a href={event.download} download target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-gold px-8 py-3.5 font-semibold text-gold-foreground hover:bg-gold/90 transition-colors shadow-sm">
                 <Download className="h-5 w-5" />
-                Download Program
+                {event.downloadLabel || "Download Program"}
               </a>
             </div>
           )}
 
-          {event.awardees && (
+          {event.awardees && event.awardees.length > 0 && (
             <div className="mt-12 pt-8 border-t border-border">
-              <h4 className="font-display text-2xl mb-6 text-primary">Meet the Awardees</h4>
+              <h4 className="font-display text-2xl mb-6 text-primary">{event.awardeesTitle || "Meet the Awardees"}</h4>
               <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-                {event.awardees.map((img: string, i: number) => (
+                {event.awardees.map((item: string | { url: string; alt?: string }, i: number) => (
                   <div key={i} className="rounded-2xl overflow-hidden shadow-sm bg-white flex items-center justify-center border border-border/50 p-4">
-                    <img src={img} alt="Awardee" className="w-full h-auto object-contain hover:scale-105 transition-transform duration-300" loading="lazy" />
+                    <img src={typeof item === "string" ? item : item.url} alt={(typeof item === "string" ? "" : item.alt) || "Awardee"} className="w-full h-auto object-contain hover:scale-105 transition-transform duration-300" loading="lazy" />
                   </div>
                 ))}
               </div>

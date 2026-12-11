@@ -302,6 +302,12 @@ export type EventRecord = {
   registrationUrl: string;
   featured: boolean;
   status: "draft" | "published";
+  /** Optional text shown instead of the computed date, e.g. "2009". */
+  dateLabel: string;
+  highlightsTitle: string;
+  highlights: GalleryImage[];
+  attachmentUrl: string;
+  attachmentLabel: string;
   createdAt: string;
   updatedAt: string;
 };
@@ -326,6 +332,11 @@ function toEvent(r: any): EventRecord {
     registrationUrl: r.registration_url,
     featured: !!r.featured,
     status: r.status === "published" ? "published" : "draft",
+    dateLabel: r.date_label ?? "",
+    highlightsTitle: r.highlights_title ?? "",
+    highlights: Array.isArray(r.highlights) ? r.highlights : [],
+    attachmentUrl: r.attachment_url ?? "",
+    attachmentLabel: r.attachment_label ?? "",
     createdAt: new Date(r.created_at).toISOString(),
     updatedAt: new Date(r.updated_at).toISOString(),
   };
@@ -368,13 +379,16 @@ export async function saveEvent(e: EventInput): Promise<EventRecord> {
   const sql = getSql();
   const slug = await uniqueEventSlug(e.slug, e.id);
   const gallery = JSON.stringify(e.gallery);
+  const highlights = JSON.stringify(e.highlights);
   if (e.id) {
     const [row] = await sql`
       UPDATE events SET
         slug = ${slug}, title = ${e.title}, theme = ${e.theme}, summary = ${e.summary},
         content_html = ${e.contentHtml}, location = ${e.location}, starts_at = ${e.startsAt}, ends_at = ${e.endsAt},
         cover_image = ${e.coverImage}, cover_image_alt = ${e.coverImageAlt}, gallery = ${gallery}::jsonb,
-        registration_url = ${e.registrationUrl}, featured = ${e.featured}, status = ${e.status}, updated_at = now()
+        registration_url = ${e.registrationUrl}, featured = ${e.featured}, status = ${e.status},
+        date_label = ${e.dateLabel}, highlights_title = ${e.highlightsTitle}, highlights = ${highlights}::jsonb,
+        attachment_url = ${e.attachmentUrl}, attachment_label = ${e.attachmentLabel}, updated_at = now()
       WHERE id = ${e.id}
       RETURNING *
     `;
@@ -383,9 +397,11 @@ export async function saveEvent(e: EventInput): Promise<EventRecord> {
   }
   const [row] = await sql`
     INSERT INTO events (slug, title, theme, summary, content_html, location, starts_at, ends_at, cover_image,
-                        cover_image_alt, gallery, registration_url, featured, status)
+                        cover_image_alt, gallery, registration_url, featured, status,
+                        date_label, highlights_title, highlights, attachment_url, attachment_label)
     VALUES (${slug}, ${e.title}, ${e.theme}, ${e.summary}, ${e.contentHtml}, ${e.location}, ${e.startsAt}, ${e.endsAt},
-            ${e.coverImage}, ${e.coverImageAlt}, ${gallery}::jsonb, ${e.registrationUrl}, ${e.featured}, ${e.status})
+            ${e.coverImage}, ${e.coverImageAlt}, ${gallery}::jsonb, ${e.registrationUrl}, ${e.featured}, ${e.status},
+            ${e.dateLabel}, ${e.highlightsTitle}, ${highlights}::jsonb, ${e.attachmentUrl}, ${e.attachmentLabel})
     RETURNING *
   `;
   return toEvent(row);

@@ -5,24 +5,13 @@
 // Images are either "asset:<key>" (photos bundled with the site) or an
 // https:// URL (uploaded through the media library).
 
-import { AS_SEEN_ON, WOMEN_VOTERS_PHOTOS, WOMEN_VOTERS_SPEAKERS } from "./news";
+import { AS_SEEN_ON, WOMEN_VOTERS_SPEAKERS } from "./news";
+import { resolveImage, SPEAKER_ASSET_KEYS } from "./site-assets";
+
+export { resolveImage };
 
 export const CAMPAIGN_SLUG = "20-million-women-voters-drive";
 export const CAMPAIGN_CONTENT_KEY = `campaign:${CAMPAIGN_SLUG}`;
-
-const SPEAKER_KEYS = ["spOriaran", "spUdensi", "spSolomons", "spEmedolibe", "spBukar"] as const;
-
-/** Bundled photos that can be referenced as "asset:<key>". */
-export const CAMPAIGN_ASSETS: Record<string, string> = {
-  ...WOMEN_VOTERS_PHOTOS,
-  ...Object.fromEntries(SPEAKER_KEYS.map((k, i) => [k, WOMEN_VOTERS_SPEAKERS[i].img])),
-};
-
-export function resolveImage(ref: string | undefined | null): string {
-  if (!ref) return "";
-  if (ref.startsWith("asset:")) return CAMPAIGN_ASSETS[ref.slice(6)] ?? "";
-  return ref;
-}
 
 export const ACTIVITY_ICONS = [
   "handshake", "users", "tv", "shirt", "smartphone", "messages", "shopping-bag", "music", "id-card", "megaphone", "radio", "heart", "calendar", "map-pin",
@@ -114,7 +103,7 @@ export const DEFAULT_CAMPAIGN: CampaignContent = {
     zones: ["North West", "North East", "North Central", "South West", "South East", "South South"],
   },
   speakersHeading: { kicker: "At the unveiling", title: "Voices on the podium" },
-  speakers: WOMEN_VOTERS_SPEAKERS.map((s, i) => ({ name: s.name, role: s.role, image: `asset:${SPEAKER_KEYS[i]}` })),
+  speakers: WOMEN_VOTERS_SPEAKERS.map((s, i) => ({ name: s.name, role: s.role, image: `asset:${SPEAKER_ASSET_KEYS[i]}` })),
   mediaHeading: { kicker: "In the news", title: "Watch & listen to the coverage" },
   mediaLink: {
     label: "Read on Radio Nigeria",

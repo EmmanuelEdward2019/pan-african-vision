@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  ArrowLeft, CalendarDays, ExternalLink, ImagePlus, Loader2, MapPin, Pencil, Plus, Star, Trash2, Upload, X,
+import { ArrowLeft, CalendarDays, ExternalLink, ImagePlus, LayoutTemplate, Loader2, MapPin, Pencil, Plus, Star, Trash2, Upload, X,
 } from "lucide-react";
 
 import { adminDeleteEvent, adminGetEvent, adminListEvents, adminSaveEvent } from "@/lib/api/cms.functions";
 import { ACCEPT_ATTR, uploadImage } from "@/lib/image-upload";
 import { MediaLibraryModal } from "./media-library";
 import { RichTextField } from "./rich-text-field";
+import { FileField, GalleryFields } from "./form-blocks";
+import { EventsPageEditor } from "./events-page-editor";
 
 type GalleryImage = { url: string; alt: string };
 
@@ -26,6 +27,11 @@ type EventRecord = {
   registrationUrl: string;
   featured: boolean;
   status: "draft" | "published";
+  dateLabel: string;
+  highlightsTitle: string;
+  highlights: GalleryImage[];
+  attachmentUrl: string;
+  attachmentLabel: string;
 };
 
 function eventState(e: EventRecord) {
@@ -33,7 +39,8 @@ function eventState(e: EventRecord) {
   return new Date(e.endsAt ?? e.startsAt) >= new Date() ? "Upcoming" : "Past";
 }
 
-function formatDate(iso: string) {
+function formatDate(iso: string, label?: string) {
+  if (label) return label;
   return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
 
@@ -44,6 +51,7 @@ export function EventsTab({ token }: { token: string }) {
   const [status, setStatus] = useState<"loading" | "ready" | "unauthorized" | "error">("loading");
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("All");
   const [editing, setEditing] = useState<string | null | undefined>(undefined);
+  const [pageSettingsOpen, setPageSettingsOpen] = useState(false);
 
   const load = useCallback(async () => {
     const res = await adminListEvents({ data: { token } });
@@ -85,6 +93,18 @@ export function EventsTab({ token }: { token: string }) {
         Published events appear on the public Events page. The featured upcoming event (or the next one) is shown at the top with a countdown.
       </p>
 
+      <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10"><LayoutTemplate className="h-5 w-5 text-primary" /></span>
+        <div className="min-w-0 flex-1">
+          <div className="font-semibold text-slate-900">Events page settings</div>
+          <p className="text-sm text-slate-500">Default banner and flyer (shown when no upcoming event is featured), past-events heading and the “Moments of impact” photo carousel.</p>
+        </div>
+        <div className="flex shrink-0 gap-2">
+          <a href="/events" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold hover:bg-slate-50"><ExternalLink className="h-4 w-4" /> View</a>
+          <button onClick={() => setPageSettingsOpen(true)} className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90"><Pencil className="h-4 w-4" /> Edit</button>
+        </div>
+      </div>
+
       <div className="flex flex-wrap gap-2 mb-6">
         {FILTERS.map((f) => (
           <button key={f} onClick={() => setFilter(f)} className={`px-4 py-2 rounded-full text-sm font-semibold transition-colors ${filter === f ? "bg-primary text-white" : "bg-white border border-slate-200 text-slate-600 hover:border-primary/50"}`}>
@@ -121,7 +141,7 @@ export function EventsTab({ token }: { token: string }) {
                       <span className="font-medium hover:text-primary line-clamp-2">{e.title}</span>
                     </button>
                   </td>
-                  <td className="px-6 py-3 text-slate-500 whitespace-nowrap">{formatDate(e.startsAt)}</td>
+                  <td className="px-6 py-3 text-slate-500 whitespace-nowrap">{formatDate(e.startsAt, e.dateLabel)}</td>
                   <td className="px-6 py-3 text-slate-500">{e.location || "—"}</td>
                   <td className="px-6 py-3 whitespace-nowrap">
                     <span className={`px-2.5 py-1 text-xs font-semibold rounded-full ${st === "Upcoming" ? "bg-green-50 text-green-700" : st === "Past" ? "bg-slate-100 text-slate-600" : "bg-amber-50 text-amber-700"}`}>{st}</span>
@@ -145,6 +165,8 @@ export function EventsTab({ token }: { token: string }) {
         </table>
       </div>
 
+      {pageSettingsOpen && <EventsPageEditor token={token} onClose={() => setPageSettingsOpen(false)} />}
+
       {editing !== undefined && (
         <EventEditor token={token} eventId={editing} onClose={() => { setEditing(undefined); load(); }} onSaved={load} />
       )}
@@ -159,6 +181,7 @@ type Draft = Omit<EventRecord, "id" | "slug"> & { id?: string; slug?: string };
 const EMPTY: Draft = {
   title: "", theme: "", summary: "", contentHtml: "", location: "", startsAt: "", endsAt: null,
   coverImage: "", coverImageAlt: "", gallery: [], registrationUrl: "", featured: false, status: "draft",
+  dateLabel: "", highlightsTitle: "", highlights: [], attachmentUrl: "", attachmentLabel: "",
 };
 
 function toLocalInput(iso: string | null) {
@@ -220,6 +243,8 @@ function EventEditor({ token, eventId, onClose, onSaved }: {
           location: d.location, startsAt: d.startsAt, endsAt: d.endsAt, coverImage: d.coverImage,
           coverImageAlt: d.coverImageAlt, gallery: d.gallery, registrationUrl: d.registrationUrl.trim(),
           featured: d.featured, status,
+          dateLabel: d.dateLabel, highlightsTitle: d.highlightsTitle, highlights: d.highlights,
+          attachmentUrl: d.attachmentUrl.trim(), attachmentLabel: d.attachmentLabel,
         },
       },
     });
@@ -333,6 +358,19 @@ function EventEditor({ token, eventId, onClose, onSaved }: {
                   </div>
                 )}
               </div>
+
+              <div>
+                <label className={labelClass}>Highlighted photos (optional)</label>
+                <p className="mb-2 text-xs text-slate-400">A separate photo set shown above the gallery, e.g. awardees or speakers.</p>
+                <input value={d.highlightsTitle} onChange={(e) => update({ highlightsTitle: e.target.value })} placeholder="Section title, e.g. Meet the Awardees" className={`${fieldClass} mb-3`} />
+                <GalleryFields
+                  token={token}
+                  items={d.highlights.map((h) => ({ src: h.url, alt: h.alt }))}
+                  onChange={(v) => update({ highlights: v.map((x) => ({ url: x.src, alt: x.alt })) })}
+                  showTall={false}
+                  firstLarge={false}
+                />
+              </div>
             </div>
           </main>
 
@@ -353,6 +391,11 @@ function EventEditor({ token, eventId, onClose, onSaved }: {
               <div>
                 <label className={labelClass}>Ends (optional)</label>
                 <input type="datetime-local" value={toLocalInput(d.endsAt)} onChange={(e) => update({ endsAt: e.target.value ? new Date(e.target.value).toISOString() : null })} className={fieldClass} />
+              </div>
+              <div>
+                <label className={labelClass}>Date shown on the site (optional)</label>
+                <input value={d.dateLabel} onChange={(e) => update({ dateLabel: e.target.value })} placeholder="e.g. 2009 or March 2024" className={fieldClass} />
+                <p className="mt-1 text-xs text-slate-400">Use when the exact day is unknown. The start date still sets the order.</p>
               </div>
               <div>
                 <label className={labelClass}>Location</label>
@@ -389,6 +432,12 @@ function EventEditor({ token, eventId, onClose, onSaved }: {
                 <label className={labelClass}>Registration / RSVP link (optional)</label>
                 <input value={d.registrationUrl} onChange={(e) => update({ registrationUrl: e.target.value })} placeholder="https://…" className={fieldClass} />
                 <p className="mt-1 text-xs text-slate-400">Shows a “Register to attend” button on upcoming events.</p>
+              </div>
+
+              <div>
+                <label className={labelClass}>Downloadable file (optional)</label>
+                <FileField token={token} kind="pdf" value={d.attachmentUrl} onChange={(v) => update({ attachmentUrl: v })} />
+                <input value={d.attachmentLabel} onChange={(e) => update({ attachmentLabel: e.target.value })} placeholder="Button text, e.g. Download Program" className={`${fieldClass} mt-2`} />
               </div>
             </div>
           </aside>

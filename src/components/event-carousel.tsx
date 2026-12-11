@@ -1,19 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import ev1 from "@/assets/Event1.jpeg";
-import ev2 from "@/assets/Event2.jpeg";
-import ev3 from "@/assets/Event3.jpeg";
-import ev4 from "@/assets/Event 4.jpeg";
-import ev5 from "@/assets/event5.jpeg";
-import ev6 from "@/assets/event6.jpeg";
-import ev7 from "@/assets/event7.jpeg";
-import ev8 from "@/assets/event8.jpeg";
-import ev9 from "@/assets/event 10.jpeg";
-import ev10 from "@/assets/event 11.jpeg";
+import { DEFAULT_EVENTS_PAGE, type EventsPageContent } from "@/lib/events-page-content";
+import { resolveImage } from "@/lib/site-assets";
 
-const EVENT_IMAGES = [ev1, ev2, ev3, ev4, ev5, ev6, ev7, ev8, ev9, ev10];
-
-export function EventCarousel() {
+export function EventCarousel({ content = DEFAULT_EVENTS_PAGE.carousel }: { content?: EventsPageContent["carousel"] }) {
+  const images = content.images.map((i) => ({ src: resolveImage(i.src), alt: i.alt })).filter((i) => i.src);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [isHovered, setIsHovered] = useState(false);
 
@@ -46,9 +37,9 @@ export function EventCarousel() {
   return (
     <section className="py-24 bg-background overflow-hidden relative">
       <div className="container-pa text-center mb-12">
-        <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">Event Gallery</div>
+        <div className="text-xs uppercase tracking-[0.25em] text-gold font-semibold">{content.kicker}</div>
         <h2 className="mt-4 text-4xl md:text-5xl font-display text-balance">
-          Moments of <span className="italic text-primary">impact.</span>
+          {content.title} {content.highlight && <span className="italic text-primary">{content.highlight}</span>}
         </h2>
       </div>
 
@@ -70,9 +61,9 @@ export function EventCarousel() {
         `}} />
         <div className="flex w-max gap-4 px-4 md:px-2">
           {/* Duplicate list twice for seamless looping */}
-          {[...EVENT_IMAGES, ...EVENT_IMAGES].map((img, i) => (
+          {[...images, ...images].map((img, i) => (
             <div key={i} className="relative h-64 md:h-80 rounded-2xl overflow-hidden shrink-0">
-              <img src={img} alt={`Event ${i}`} className="w-auto h-full object-contain hover:scale-105 transition-transform duration-500 bg-black/5" loading="lazy" />
+              <img src={img.src} alt={i < images.length ? img.alt : ""} aria-hidden={i >= images.length || undefined} className="w-auto h-full object-contain hover:scale-105 transition-transform duration-500 bg-black/5" loading="lazy" />
             </div>
           ))}
         </div>
@@ -80,7 +71,7 @@ export function EventCarousel() {
 
       <div className="container-pa mt-16 flex justify-center">
         <Link to="/events" className="rounded-full bg-primary px-8 py-3.5 font-semibold text-primary-foreground hover:bg-gold hover:text-gold-foreground transition-colors shadow-sm">
-          View Upcoming Events
+          {content.buttonLabel || "View Upcoming Events"}
         </Link>
       </div>
     </section>

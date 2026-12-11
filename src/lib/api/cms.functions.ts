@@ -178,6 +178,11 @@ const eventSchema = z.object({
   registrationUrl: httpsUrl.default(""),
   featured: z.boolean().default(false),
   status: z.enum(["draft", "published"]),
+  dateLabel: z.string().max(80).default(""),
+  highlightsTitle: z.string().max(120).default(""),
+  highlights: z.array(z.object({ url: httpsUrl, alt: z.string().max(300).default("") })).max(100).default([]),
+  attachmentUrl: httpsUrl.default(""),
+  attachmentLabel: z.string().max(80).default(""),
 });
 
 export const adminSaveEvent = createServerFn({ method: "POST" })
@@ -197,6 +202,10 @@ export const adminSaveEvent = createServerFn({ method: "POST" })
         contentHtml: sanitizePostHtml(e.contentHtml),
         coverImageAlt: toPlainText(e.coverImageAlt),
         gallery: e.gallery.filter((g) => g.url).map((g) => ({ url: g.url, alt: toPlainText(g.alt) })),
+        dateLabel: toPlainText(e.dateLabel),
+        highlightsTitle: toPlainText(e.highlightsTitle),
+        highlights: e.highlights.filter((g) => g.url).map((g) => ({ url: g.url, alt: toPlainText(g.alt) })),
+        attachmentLabel: toPlainText(e.attachmentLabel),
       });
     }),
   );

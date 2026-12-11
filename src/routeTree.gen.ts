@@ -30,6 +30,7 @@ import { Route as NewsIndexRouteImport } from './routes/news.index'
 import { Route as NewsSlugRouteImport } from './routes/news.$slug'
 import { Route as News20MillionWomenVotersDriveRouteImport } from './routes/news.20-million-women-voters-drive'
 import { Route as OrgansSlugRouteImport } from './routes/organs.$slug'
+import { Route as ApiAdminFileUploadRouteImport } from './routes/api.admin.file-upload'
 import { Route as ApiAdminUploadRouteImport } from './routes/api.admin.upload'
 import { Route as ApiPaystackWebhookRouteImport } from './routes/api.paystack.webhook'
 
@@ -139,6 +140,11 @@ const OrgansSlugRoute = OrgansSlugRouteImport.update({
   path: '/organs/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminFileUploadRoute = ApiAdminFileUploadRouteImport.update({
+  id: '/api/admin/file-upload',
+  path: '/api/admin/file-upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAdminUploadRoute = ApiAdminUploadRouteImport.update({
   id: '/api/admin/upload',
   path: '/api/admin/upload',
@@ -172,6 +178,7 @@ export interface FileRoutesByFullPath {
   '/organs/$slug': typeof OrgansSlugRoute
   '/blog/': typeof BlogIndexRoute
   '/news/': typeof NewsIndexRoute
+  '/api/admin/file-upload': typeof ApiAdminFileUploadRoute
   '/api/admin/upload': typeof ApiAdminUploadRoute
   '/api/paystack/webhook': typeof ApiPaystackWebhookRoute
 }
@@ -197,6 +204,7 @@ export interface FileRoutesByTo {
   '/organs/$slug': typeof OrgansSlugRoute
   '/blog': typeof BlogIndexRoute
   '/news': typeof NewsIndexRoute
+  '/api/admin/file-upload': typeof ApiAdminFileUploadRoute
   '/api/admin/upload': typeof ApiAdminUploadRoute
   '/api/paystack/webhook': typeof ApiPaystackWebhookRoute
 }
@@ -223,6 +231,7 @@ export interface FileRoutesById {
   '/organs/$slug': typeof OrgansSlugRoute
   '/blog/': typeof BlogIndexRoute
   '/news/': typeof NewsIndexRoute
+  '/api/admin/file-upload': typeof ApiAdminFileUploadRoute
   '/api/admin/upload': typeof ApiAdminUploadRoute
   '/api/paystack/webhook': typeof ApiPaystackWebhookRoute
 }
@@ -250,6 +259,7 @@ export interface FileRouteTypes {
     | '/organs/$slug'
     | '/blog/'
     | '/news/'
+    | '/api/admin/file-upload'
     | '/api/admin/upload'
     | '/api/paystack/webhook'
   fileRoutesByTo: FileRoutesByTo
@@ -275,6 +285,7 @@ export interface FileRouteTypes {
     | '/organs/$slug'
     | '/blog'
     | '/news'
+    | '/api/admin/file-upload'
     | '/api/admin/upload'
     | '/api/paystack/webhook'
   id:
@@ -300,6 +311,7 @@ export interface FileRouteTypes {
     | '/organs/$slug'
     | '/blog/'
     | '/news/'
+    | '/api/admin/file-upload'
     | '/api/admin/upload'
     | '/api/paystack/webhook'
   fileRoutesById: FileRoutesById
@@ -325,6 +337,7 @@ export interface RootRouteChildren {
   OrgansSlugRoute: typeof OrgansSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
   NewsIndexRoute: typeof NewsIndexRoute
+  ApiAdminFileUploadRoute: typeof ApiAdminFileUploadRoute
   ApiAdminUploadRoute: typeof ApiAdminUploadRoute
   ApiPaystackWebhookRoute: typeof ApiPaystackWebhookRoute
 }
@@ -478,6 +491,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrgansSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/file-upload': {
+      id: '/api/admin/file-upload'
+      path: '/api/admin/file-upload'
+      fullPath: '/api/admin/file-upload'
+      preLoaderRoute: typeof ApiAdminFileUploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/upload': {
       id: '/api/admin/upload'
       path: '/api/admin/upload'
@@ -528,6 +548,7 @@ const rootRouteChildren: RootRouteChildren = {
   OrgansSlugRoute: OrgansSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
   NewsIndexRoute: NewsIndexRoute,
+  ApiAdminFileUploadRoute: ApiAdminFileUploadRoute,
   ApiAdminUploadRoute: ApiAdminUploadRoute,
   ApiPaystackWebhookRoute: ApiPaystackWebhookRoute,
 }

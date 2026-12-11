@@ -114,6 +114,17 @@ export async function ensureSchema() {
         `,
       )
       .then(() => sql`CREATE INDEX IF NOT EXISTS events_published ON events (status, starts_at)`)
+      // Extra event fields: shown date, a highlighted photo set (e.g. awardees) and a downloadable file.
+      .then(
+        () => sql`
+          ALTER TABLE events
+            ADD COLUMN IF NOT EXISTS date_label TEXT NOT NULL DEFAULT '',
+            ADD COLUMN IF NOT EXISTS highlights_title TEXT NOT NULL DEFAULT '',
+            ADD COLUMN IF NOT EXISTS highlights JSONB NOT NULL DEFAULT '[]'::jsonb,
+            ADD COLUMN IF NOT EXISTS attachment_url TEXT NOT NULL DEFAULT '',
+            ADD COLUMN IF NOT EXISTS attachment_label TEXT NOT NULL DEFAULT ''
+        `,
+      )
       .then(
         () => sql`
           CREATE TABLE IF NOT EXISTS site_content (
